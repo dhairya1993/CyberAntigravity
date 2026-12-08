@@ -8,9 +8,35 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Security Disclaimer',
-  description: 'Official educational disclaimer regarding cybersecurity educational content, client-side security tools, and simulation models on CyberAntigravity.',
+  description:
+    'Official educational disclaimer regarding cybersecurity educational content, client-side security tools, and simulation models on CyberAntigravity.',
   alternates: {
     canonical: '/disclaimer',
+  },
+  openGraph: {
+    title: 'Security Disclaimer | CyberAntigravity',
+    description:
+      'Official educational disclaimer regarding cybersecurity educational content, client-side security tools, and simulation models on CyberAntigravity.',
+    url: '/disclaimer',
+    siteName: 'CyberAntigravity',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CyberAntigravity Security Disclaimer',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Security Disclaimer | CyberAntigravity',
+    description:
+      'Official educational disclaimer for cybersecurity guides, client-side tools, and simulations on CyberAntigravity.',
+    creator: '@cyberantigravity',
+    images: ['/og-image.png'],
   },
 };
 

@@ -444,7 +444,7 @@ export const StudentProgressDashboard: React.FC = () => {
           <div className="flex items-center gap-3">
             <Cloud className="w-6 h-6 text-cyan-400 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-white">Unmigrated Local Progress Detected</h4>
+              <h2 className="text-sm font-bold text-white">Unmigrated Local Progress Detected</h2>
               <p className="text-xs text-slate-300">
                 Found unmigrated learning activities in this browser. You can safely verify and link them to your persistent account.
               </p>
@@ -695,7 +695,7 @@ export const StudentProgressDashboard: React.FC = () => {
                 <span className="text-xs font-mono font-bold text-cyan-400 uppercase">Step 1: Quiz Arena</span>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors" />
               </div>
-              <h4 className="text-sm font-bold text-white mb-1">Phishing Detection Quiz</h4>
+              <h3 className="text-sm font-bold text-white mb-1">Phishing Detection Quiz</h3>
               <p className="text-xs text-slate-400">Earn up to 95 XP and unlock the &quot;First Steps&quot; badge.</p>
             </Link>
 
@@ -707,7 +707,7 @@ export const StudentProgressDashboard: React.FC = () => {
                 <span className="text-xs font-mono font-bold text-emerald-400 uppercase">Step 2: Core Guide</span>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition-colors" />
               </div>
-              <h4 className="text-sm font-bold text-white mb-1">Cybersecurity Fundamentals</h4>
+              <h3 className="text-sm font-bold text-white mb-1">Cybersecurity Fundamentals</h3>
               <p className="text-xs text-slate-400">Complete this guide to earn +30 XP and the Theory badge.</p>
             </Link>
           </div>
@@ -911,7 +911,7 @@ export const StudentProgressDashboard: React.FC = () => {
             <div className="flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-slate-400 shrink-0" />
               <div>
-                <h4 className="text-sm font-bold text-white">No Modules Completed Yet</h4>
+                <h3 className="text-sm font-bold text-white">No Modules Completed Yet</h3>
                 <p className="text-xs text-slate-400">
                   Study educational guides in the Learning Hub to verify your knowledge and claim +30 XP per module.
                 </p>
@@ -934,9 +934,9 @@ export const StudentProgressDashboard: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <div>
-                    <h4 className="text-xs font-bold text-white capitalize">
+                    <h3 className="text-xs font-bold text-white capitalize">
                       {m.module_id.replace(/-/g, ' ')}
-                    </h4>
+                    </h3>
                     <p className="text-[10px] font-mono text-slate-400">
                       Completed: {m.completed_at ? String(m.completed_at).split('T')[0] : 'Verified'}
                     </p>
@@ -1090,9 +1090,9 @@ export const StudentProgressDashboard: React.FC = () => {
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+            <h2 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
               Secure Cloud Persistence Architecture
-            </h4>
+            </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
               Your learning XP, completed quizzes, badges, and streaks are securely validated on the server and persisted to the application database. Session tokens are digitally signed with HMAC-SHA256 and stored in HTTP-only cookies to ensure your credentials and progress remain safe.
             </p>

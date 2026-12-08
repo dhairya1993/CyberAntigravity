@@ -118,9 +118,9 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
         {/* 4. Lesson Navigation Table of Contents */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-cyan-400" /> Topic Curriculum & Lessons
-            </h3>
+            </h2>
             <span className="text-xs font-mono text-slate-400">
               {topic.lessons.length} Modules
             </span>
@@ -142,7 +142,7 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
                   </span>
                   <span className="text-slate-400">{lesson.duration}</span>
                 </div>
-                <h4 className="text-sm font-bold text-white mb-1">{lesson.title}</h4>
+                <h3 className="text-sm font-bold text-white mb-1">{lesson.title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{lesson.summary}</p>
               </div>
             ))}
@@ -160,9 +160,9 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
             <span className="text-xs font-mono uppercase text-cyan-400 tracking-wider">
               Quick Reference
             </span>
-            <h3 className="text-2xl font-bold text-white tracking-tight mt-1">
+            <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
               Core Security Concepts & Principles
-            </h3>
+            </h2>
             <p className="text-sm text-slate-400 mt-1">
               Definitions and architectural principles you will encounter continuously in cybersecurity.
             </p>
@@ -175,7 +175,7 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
                 className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-2 hover:border-slate-700 transition-colors"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-base font-bold text-white">{concept.title}</h4>
+                  <h3 className="text-base font-bold text-white">{concept.title}</h3>
                   {concept.tag && (
                     <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-slate-800 text-cyan-300 border border-slate-700">
                       {concept.tag}
@@ -196,9 +196,9 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
             <span className="text-xs font-mono uppercase text-cyan-400 tracking-wider">
               Applied Security
             </span>
-            <h3 className="text-2xl font-bold text-white tracking-tight mt-1">
+            <h2 className="text-2xl font-bold text-white tracking-tight mt-1">
               Real-World Defensive Scenarios
-            </h3>
+            </h2>
             <p className="text-sm text-slate-400 mt-1">
               How theoretical principles translate into concrete technical decisions during operations.
             </p>
@@ -214,9 +214,9 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
                   <div className="w-6 h-6 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-400 text-xs font-bold flex items-center justify-center font-mono">
                     {i + 1}
                   </div>
-                  <h4 className="text-base sm:text-lg font-bold text-white">
+                  <h3 className="text-base sm:text-lg font-bold text-white">
                     {example.title}
-                  </h4>
+                  </h3>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300">
@@ -264,9 +264,9 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
               <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
                 Next in Roadmap
               </span>
-              <h4 className="text-xl font-bold text-white tracking-tight">
+              <h2 className="text-xl font-bold text-white tracking-tight">
                 Level {topic.nextTopic.levelNumber}: {topic.nextTopic.title}
-              </h4>
+              </h2>
               <p className="text-xs text-slate-400">
                 Continue building your defensive stack with password managers, MFA, and safe browsing.
               </p>

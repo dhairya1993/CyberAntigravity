@@ -122,10 +122,10 @@ export const HeroDefenseEcosystemVisual: React.FC = () => {
           <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 block font-semibold">
             Interactive Ecosystem Vector
           </span>
-          <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+          <h2 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
             <span>Defense Surface Flow</span>
             <span className="text-[10px] text-slate-400 font-mono">USER &rarr; DEVICE &rarr; NETWORK &rarr; ACCOUNT &rarr; DATA</span>
-          </h3>
+          </h2>
         </div>
 
         {/* Status Mode Toggle */}

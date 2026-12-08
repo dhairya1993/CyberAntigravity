@@ -8,9 +8,35 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'Learn about our transparent privacy policy, client-side zero-telemetry tool execution, and data protection practices on CyberAntigravity.',
+  description:
+    'Learn about our transparent privacy policy, client-side zero-telemetry tool execution, and data protection practices on CyberAntigravity.',
   alternates: {
     canonical: '/privacy',
+  },
+  openGraph: {
+    title: 'Privacy Policy | CyberAntigravity',
+    description:
+      'Learn about our transparent privacy policy, client-side zero-telemetry tool execution, and data protection practices on CyberAntigravity.',
+    url: '/privacy',
+    siteName: 'CyberAntigravity',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CyberAntigravity Privacy Policy',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy | CyberAntigravity',
+    description:
+      'Transparent privacy policy and client-side zero-telemetry tool execution practices on CyberAntigravity.',
+    creator: '@cyberantigravity',
+    images: ['/og-image.png'],
   },
 };
 

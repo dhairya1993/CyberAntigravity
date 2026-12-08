@@ -8,9 +8,35 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'Terms of service, acceptable use guidelines, and defensive education code of conduct for the CyberAntigravity cybersecurity platform.',
+  description:
+    'Terms of service, acceptable use guidelines, and defensive education code of conduct for the CyberAntigravity cybersecurity platform.',
   alternates: {
     canonical: '/terms',
+  },
+  openGraph: {
+    title: 'Terms of Service | CyberAntigravity',
+    description:
+      'Terms of service, acceptable use guidelines, and defensive education code of conduct for the CyberAntigravity cybersecurity platform.',
+    url: '/terms',
+    siteName: 'CyberAntigravity',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CyberAntigravity Terms of Service',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of Service | CyberAntigravity',
+    description:
+      'Terms of service, acceptable use guidelines, and defensive education code of conduct for CyberAntigravity.',
+    creator: '@cyberantigravity',
+    images: ['/og-image.png'],
   },
 };
 

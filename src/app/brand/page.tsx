@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Download, Shield, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Brand Assets & Logo Guidelines',
@@ -11,6 +12,31 @@ export const metadata: Metadata = {
     'Official brand assets, logo packages, and visual identity guidelines for CyberAntigravity. Download primary logos, shield emblems, icons, and monochrome marks.',
   alternates: {
     canonical: '/brand',
+  },
+  openGraph: {
+    title: 'Brand Assets & Logo Guidelines | CyberAntigravity',
+    description:
+      'Official brand assets, logo packages, and visual identity guidelines for CyberAntigravity. Download primary logos, shield emblems, icons, and monochrome marks.',
+    url: '/brand',
+    siteName: 'CyberAntigravity',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CyberAntigravity Brand Assets & Logo Guidelines',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Brand Assets & Logo Guidelines | CyberAntigravity',
+    description:
+      'Official brand assets, logo packages, and visual identity guidelines for CyberAntigravity.',
+    creator: '@cyberantigravity',
+    images: ['/og-image.png'],
   },
 };
 
@@ -94,6 +120,8 @@ export default function BrandPage() {
       <Navbar />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 space-y-16">
+        <Breadcrumbs items={[{ label: 'Brand Assets' }]} />
+
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800 text-cyan-300 text-xs font-mono uppercase tracking-wider">
@@ -225,7 +253,7 @@ export default function BrandPage() {
                   {col.hex}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">{col.name}</h4>
+                  <h3 className="text-sm font-bold text-white">{col.name}</h3>
                   <p className="text-xs text-slate-400 mt-0.5">{col.desc}</p>
                 </div>
               </div>
@@ -240,9 +268,9 @@ export default function BrandPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
             <div className="space-y-3">
-              <h4 className="font-semibold text-cyan-300 flex items-center gap-2">
+              <h3 className="font-semibold text-cyan-300 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Do
-              </h4>
+              </h3>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>• Use the primary horizontal logo on dark backgrounds (#07090E, #020617).</li>
                 <li>• Ensure sufficient padding around the shield and orbital ring.</li>
@@ -251,9 +279,9 @@ export default function BrandPage() {
               </ul>
             </div>
             <div className="space-y-3">
-              <h4 className="font-semibold text-rose-300 flex items-center gap-2">
+              <h3 className="font-semibold text-rose-300 flex items-center gap-2">
                 <Shield className="w-4 h-4 text-rose-400" /> Don&apos;t
-              </h4>
+              </h3>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>• Do not alter the cyan, sky blue, or zero-trust gradient hues.</li>
                 <li>• Do not detach or reposition the orbital ring around the cyber shield.</li>

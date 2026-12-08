@@ -128,8 +128,16 @@ const DEFENSE_SURFACE_ITEMS: SurfaceItem[] = [
   },
 ];
 
-export const DigitalDefenseSurface: React.FC = () => {
+export interface DigitalDefenseSurfaceProps {
+  headingLevel?: 'h2' | 'h3';
+}
+
+export const DigitalDefenseSurface: React.FC<DigitalDefenseSurfaceProps> = ({
+  headingLevel = 'h3',
+}) => {
   const [activeItem, setActiveItem] = useState<SurfaceItem>(DEFENSE_SURFACE_ITEMS[0]);
+  const SectionHeading = headingLevel;
+  const CardHeading = headingLevel === 'h2' ? 'h3' : 'h4';
 
   return (
     <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 backdrop-blur-xl relative overflow-hidden shadow-2xl">
@@ -142,9 +150,9 @@ export const DigitalDefenseSurface: React.FC = () => {
           <span className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold block">
             Interactive Defense Topology
           </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <SectionHeading className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Your Digital Defense Surface
-          </h3>
+          </SectionHeading>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
             Every device, account, and connection you use represents part of your total attack surface. Select an asset below to explore its specific threat vectors and defensive countermeasures.
           </p>
@@ -304,9 +312,9 @@ export const DigitalDefenseSurface: React.FC = () => {
               <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold block">
                 {activeItem.category}
               </span>
-              <h4 className="text-lg font-bold text-white">
+              <CardHeading className="text-lg font-bold text-white">
                 {activeItem.name}
-              </h4>
+              </CardHeading>
             </div>
           </div>
           <div className="text-xs text-slate-300">

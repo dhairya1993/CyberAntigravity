@@ -8,9 +8,35 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Responsible Vulnerability Disclosure',
-  description: 'Responsible vulnerability disclosure policy and guidelines for security researchers reporting findings on CyberAntigravity infrastructure.',
+  description:
+    'Responsible vulnerability disclosure policy and guidelines for security researchers reporting findings on CyberAntigravity infrastructure.',
   alternates: {
     canonical: '/disclosure',
+  },
+  openGraph: {
+    title: 'Responsible Vulnerability Disclosure | CyberAntigravity',
+    description:
+      'Responsible vulnerability disclosure policy and guidelines for security researchers reporting findings on CyberAntigravity infrastructure.',
+    url: '/disclosure',
+    siteName: 'CyberAntigravity',
+    locale: 'en_US',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'CyberAntigravity Responsible Vulnerability Disclosure Policy',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Responsible Vulnerability Disclosure | CyberAntigravity',
+    description:
+      'Responsible vulnerability disclosure policy and safe harbor guidelines for CyberAntigravity.',
+    creator: '@cyberantigravity',
+    images: ['/og-image.png'],
   },
 };
 

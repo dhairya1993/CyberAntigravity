@@ -27,9 +27,9 @@ export const SafePracticeNotice: React.FC<SafePracticeNoticeProps> = ({
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
               Ethical Standard
             </span>
-            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+            <h2 className="text-lg md:text-xl font-bold text-white tracking-tight">
               Practice Responsibly
-            </h3>
+            </h2>
           </div>
 
           <p className="text-sm text-slate-300 leading-relaxed">

@@ -141,12 +141,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
-      url: `${baseUrl}/learn/progress`,
-      lastModified: siteUpdateDate,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/learn/cybersecurity-fundamentals`,
       lastModified: siteUpdateDate,
       changeFrequency: 'monthly',

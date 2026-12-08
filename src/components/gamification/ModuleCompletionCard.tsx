@@ -98,9 +98,9 @@ export const ModuleCompletionCard: React.FC<ModuleCompletionCardProps> = ({
             <span className="text-amber-400 font-bold">+{XP_RULES.MODULE_COMPLETION} XP</span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             {isCompleted ? 'Knowledge Module Verified' : 'Complete Module & Record Progress'}
-          </h3>
+          </h2>
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             {isCompleted

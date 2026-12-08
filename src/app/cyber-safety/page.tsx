@@ -127,7 +127,7 @@ export default function CyberSafetyPage() {
         {/* 1.5. Visual Digital Defense Surface Ecosystem */}
         <section className="py-12 bg-slate-950/40 border-b border-slate-800/80">
           <div className="cyber-container">
-            <DigitalDefenseSurface />
+            <DigitalDefenseSurface headingLevel="h2" />
           </div>
         </section>
 
@@ -166,9 +166,9 @@ export default function CyberSafetyPage() {
                   </span>
                   <span className="text-xs text-slate-400 font-medium">Cyber Safety &rarr; Scam Awareness</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                   Explore the Complete Scam Awareness Hub
-                </h3>
+                </h2>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   Deep-dive into 16 specific scam categories, explore interactive simulated messages with our Red Flag Analyzer, and test your digital judgment with the Scam IQ Challenge.
                 </p>

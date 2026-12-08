@@ -65,9 +65,9 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
             <HelpCircle className="w-3.5 h-3.5" />
             <span>KNOWLEDGE CHECK</span>
           </div>
-          <h3 className="text-2xl font-bold text-white tracking-tight">
+          <h2 className="text-2xl font-bold text-white tracking-tight">
             Check Your Understanding {topicTitle ? `— ${topicTitle}` : ''}
-          </h3>
+          </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
             5 scenario-based questions covering the CIA Triad, AuthN vs AuthZ, Phishing, and Least Privilege.
           </p>

@@ -336,7 +336,7 @@ export function ForensicCompletionBadges() {
       <div className="mt-8 p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start gap-3">
         <Info className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
         <div className="text-xs text-slate-400 leading-relaxed">
-          <span className="font-semibold text-slate-300">Motivational Educational Credentials:</span>{' '}
+          <span className="font-semibold text-slate-300">Educational Progress — Not a Professional Certification:</span>{' '}
           These badges recognize completion of defensive cybersecurity investigations inside CyberAntigravity.
           Progress is evaluated locally in your browser session without tracking or server accounts. Badges are
           intended for educational recognition and personal portfolios; they do not represent government clearance or

@@ -4,6 +4,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { StudentProgressDashboard } from '@/components/gamification/StudentProgressDashboard';
 import { ForensicCompletionBadges } from '@/components/gamification/ForensicCompletionBadges';
+import { LessonProgressSummary } from '@/components/gamification/LessonProgressSummary';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { SITE_URL } from '@/lib/siteConfig';
 
@@ -104,6 +105,7 @@ export default function LearnProgressPage() {
           </header>
 
           <ForensicCompletionBadges />
+          <LessonProgressSummary />
           <StudentProgressDashboard />
         </div>
       </main>

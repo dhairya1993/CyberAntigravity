@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useSyncExternalStore } from 'react';
 import { LearningQuizQuestion } from '@/types';
 import {
   HelpCircle,
@@ -9,73 +9,215 @@ import {
   RotateCcw,
   Award,
   AlertCircle,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useGamification } from '@/hooks/useGamification';
+import {
+  evaluateQuizAnswers,
+  recordLessonQuizCompletion,
+  normalizeStableId,
+  subscribeLearningProgress,
+  getLearningProgressSnapshot,
+  getLearningProgressServerSnapshot,
+} from '@/lib/learningProgress';
 
 interface KnowledgeCheckQuizProps {
   questions: LearningQuizQuestion[];
   topicTitle?: string;
+  lessonId?: string;
+  pathId?: string;
+  description?: string;
+}
+
+const emptySubscribe = () => () => {};
+
+function useIsMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 }
 
 export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
   questions,
   topicTitle,
+  lessonId,
+  pathId,
+  description,
 }) => {
+  const isMounted = useIsMounted();
   const { recordQuizCompletion } = useGamification();
+  const learningProgress = useSyncExternalStore(
+    subscribeLearningProgress,
+    getLearningProgressSnapshot,
+    getLearningProgressServerSnapshot
+  );
+
+  const stableLessonId = normalizeStableId(
+    lessonId || topicTitle,
+    'cybersecurity-fundamentals'
+  );
+  const stablePathId = normalizeStableId(pathId || stableLessonId, stableLessonId);
+  const savedRecord = isMounted
+    ? learningProgress.completedLessons[stableLessonId] ?? null
+    : null;
+
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
-  const [revealed, setRevealed] = useState(false);
+  const [attemptNumber, setAttemptNumber] = useState<number>(1);
   const [xpAwardedNote, setXpAwardedNote] = useState<string | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
+
+  // Ref guard prevents duplicate submissions within the same attempt
+  const submittedAttemptsRef = useRef<Set<number>>(new Set());
+  const firstQuestionRef = useRef<HTMLDivElement | null>(null);
 
   const totalQuestions = questions.length;
-  const answeredCount = Object.keys(selectedAnswers).length;
+  const answeredCount = questions.filter((q) => Boolean(selectedAnswers[q.id])).length;
+  const isAttemptComplete = totalQuestions > 0 && answeredCount === totalQuestions;
 
-  const handleSelectOption = (questionId: string, optionId: string) => {
-    if (revealed) return; // Prevent changing answers after revealing
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [questionId]: optionId,
-    }));
-  };
+  const evaluation = evaluateQuizAnswers(questions, selectedAnswers);
 
-  const calculateScore = () => {
-    let score = 0;
-    questions.forEach((q) => {
-      if (selectedAnswers[q.id] === q.correctOptionId) {
-        score += 1;
+  const handleSelectOption = (
+    questionIndex: number,
+    question: LearningQuizQuestion,
+    optionId: string
+  ) => {
+    // Lock each question once answered in the current attempt
+    if (selectedAnswers[question.id]) return;
+
+    const nextAnswers = {
+      ...selectedAnswers,
+      [question.id]: optionId,
+    };
+    setSelectedAnswers(nextAnswers);
+
+    const chosenOpt = question.options.find((o) => o.id === optionId);
+    const correctOpt = question.options.find((o) => o.id === question.correctOptionId);
+    const isCorrect = optionId === question.correctOptionId;
+
+    const nextAnsweredCount = questions.filter((q) => Boolean(nextAnswers[q.id])).length;
+
+    if (nextAnsweredCount === totalQuestions && totalQuestions > 0) {
+      const finalEval = evaluateQuizAnswers(questions, nextAnswers);
+
+      if (!submittedAttemptsRef.current.has(attemptNumber)) {
+        submittedAttemptsRef.current.add(attemptNumber);
+        const nextAttemptIndex = (savedRecord?.attempts ?? 0) + 1;
+        const submissionToken = `${stableLessonId}:attempt:${nextAttemptIndex}`;
+
+        // 1. Persist lesson knowledge check & learning-path progress locally
+        recordLessonQuizCompletion({
+          lessonId: stableLessonId,
+          pathId: stablePathId,
+          title: topicTitle || 'Cybersecurity Fundamentals',
+          score: finalEval.score,
+          totalQuestions: finalEval.totalQuestions,
+          submissionToken,
+        });
+
+        // 2. Integrate with existing gamification profile (deduplicated per lesson)
+        const gamificationSessionKey = `kc_${stableLessonId}_v1`;
+        const xpResult = recordQuizCompletion({
+          categoryId: 'fundamentals',
+          categoryTitle: topicTitle || 'Cybersecurity Fundamentals',
+          difficulty: 'Beginner',
+          totalQuestions: finalEval.totalQuestions,
+          correctAnswers: finalEval.score,
+          scorePercentage: finalEval.percentage,
+          xpEarned: 0,
+          timeSpentSeconds: 90,
+          sessionToken: gamificationSessionKey,
+        });
+
+        if (!xpResult.isDuplicate) {
+          setXpAwardedNote(`+${xpResult.xpAwarded} XP Earned!`);
+        } else {
+          setXpAwardedNote('Practice Retry Recorded');
+        }
       }
-    });
-    return score;
+
+      setLiveAnnouncement(
+        `Question ${questionIndex + 1} of ${totalQuestions}: ${
+          isCorrect
+            ? 'Correct.'
+            : `Incorrect. Correct answer is ${correctOpt?.id}: ${correctOpt?.text}.`
+        } Knowledge check completed. Final score: ${finalEval.score} out of ${finalEval.totalQuestions}, ${finalEval.percentage} percent.`
+      );
+    } else {
+      setLiveAnnouncement(
+        `Question ${questionIndex + 1} of ${totalQuestions} (${chosenOpt?.id}): ${
+          isCorrect
+            ? `Correct. ${question.explanation}`
+            : `Incorrect. Correct answer is ${correctOpt?.id}: ${correctOpt?.text}. ${question.explanation}`
+        }`
+      );
+    }
   };
 
-  const resetQuiz = () => {
+  const handleRetryQuiz = () => {
     setSelectedAnswers({});
-    setRevealed(false);
+    setXpAwardedNote(null);
+    setAttemptNumber((prev) => prev + 1);
+    setLiveAnnouncement(
+      `Quiz reset for practice attempt ${attemptNumber + 1}. Previous best score remains saved.`
+    );
+    firstQuestionRef.current?.focus();
   };
-
-  const score = calculateScore();
-  const percentage = Math.round((score / totalQuestions) * 100);
 
   return (
-    <section id="knowledge-check" className="rounded-2xl border border-cyan-500/30 bg-slate-900/80 p-6 sm:p-8 backdrop-blur-md relative overflow-hidden space-y-8 scroll-mt-20">
+    <section
+      id="knowledge-check"
+      aria-labelledby="knowledge-check-heading"
+      className="rounded-2xl border border-cyan-500/30 bg-slate-900/80 p-5 sm:p-8 backdrop-blur-md relative overflow-hidden space-y-8 scroll-mt-20"
+    >
+      {/* Screen-reader live announcement region */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {liveAnnouncement}
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-mono mb-2">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>KNOWLEDGE CHECK</span>
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-6 border-b border-slate-800">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>KNOWLEDGE CHECK</span>
+            </div>
+
+            {savedRecord?.completed && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-semibold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                <span>
+                  Completed • Best: {savedRecord.bestScore}/{savedRecord.totalQuestions} (
+                  {savedRecord.bestPercentage}%)
+                </span>
+              </div>
+            )}
           </div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">
+
+          <h2
+            id="knowledge-check-heading"
+            className="text-2xl font-bold text-white tracking-tight"
+          >
             Check Your Understanding {topicTitle ? `— ${topicTitle}` : ''}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            5 scenario-based questions covering the CIA Triad, AuthN vs AuthZ, Phishing, and Least Privilege.
+          <p className="text-xs sm:text-sm text-slate-300">
+            {description ||
+              `${totalQuestions} scenario-based questions with instant answer feedback. Select an option to inspect the defensive explanation immediately.`}
           </p>
         </div>
 
-        {/* Factual Disclaimer: No Certification & No Server Collection */}
-        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 max-w-xs">
-          <span className="font-semibold text-slate-300">Client-Side Only:</span> Educational self-check. No answers or personal data are stored or submitted. Not a professional certification.
+        {/* Educational & Client-Side Privacy Notice */}
+        <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 lg:max-w-xs shrink-0 space-y-1">
+          <div className="font-semibold text-cyan-300 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+            <span>Educational Progress — Not a Professional Certification</span>
+          </div>
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            Progress and scores are saved locally in your browser. Zero passwords or personal details are collected.
+          </p>
         </div>
       </div>
 
@@ -83,105 +225,139 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
       <div className="space-y-6">
         {questions.map((q, qIndex) => {
           const userAnswer = selectedAnswers[q.id];
+          const isQuestionAnswered = Boolean(userAnswer);
           const isCorrect = userAnswer === q.correctOptionId;
+          const correctOption = q.options.find((o) => o.id === q.correctOptionId);
 
           return (
             <div
               key={q.id}
-              className={`rounded-xl border p-5 transition-all ${
-                revealed
+              ref={qIndex === 0 ? firstQuestionRef : undefined}
+              tabIndex={qIndex === 0 ? -1 : undefined}
+              className={`rounded-xl border p-5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                isQuestionAnswered
                   ? isCorrect
-                    ? 'border-emerald-500/40 bg-emerald-950/10'
-                    : 'border-red-500/40 bg-red-950/10'
+                    ? 'border-emerald-500/40 bg-emerald-950/15'
+                    : 'border-rose-500/40 bg-rose-950/15'
                   : 'border-slate-800 bg-slate-950/60'
               }`}
             >
               {/* Question Header */}
-              <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-800 text-cyan-400 border border-slate-700">
+                  <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-slate-800 text-cyan-300 border border-slate-700">
                     Question {qIndex + 1} of {totalQuestions}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">{q.topic}</span>
+                  <span className="text-xs font-mono text-slate-300">{q.topic}</span>
                 </div>
 
-                {revealed && (
+                {isQuestionAnswered && (
                   <div className="flex items-center gap-1.5 text-xs font-bold">
                     {isCorrect ? (
-                      <span className="text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> Correct
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        <span>Correct</span>
                       </span>
                     ) : (
-                      <span className="text-red-400 flex items-center gap-1">
-                        <XCircle className="w-4 h-4" /> Review
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-950/80 border border-rose-500/40 text-rose-300">
+                        <XCircle className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
+                        <span>Incorrect — Answer: {correctOption?.id}</span>
                       </span>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Question Prompt */}
-              <p className="text-sm sm:text-base font-semibold text-white mb-4 leading-snug">
-                {q.question}
-              </p>
+              {/* Question Prompt & Accessible Radiogroup */}
+              <fieldset disabled={isQuestionAnswered} className="space-y-2.5">
+                <legend className="text-sm sm:text-base font-semibold text-white mb-3 leading-snug">
+                  {q.question}
+                </legend>
 
-              {/* Options */}
-              <div className="space-y-2">
-                {q.options.map((opt) => {
-                  const isSelected = userAnswer === opt.id;
-                  const isAnswerKey = opt.id === q.correctOptionId;
+                <div
+                  className="space-y-2"
+                  role="radiogroup"
+                  aria-label={`Question ${qIndex + 1}: ${q.topic}`}
+                >
+                  {q.options.map((opt) => {
+                    const isSelected = userAnswer === opt.id;
+                    const isAnswerKey = opt.id === q.correctOptionId;
 
-                  let optionStyle =
-                    'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:bg-slate-900';
+                    let optionStyle =
+                      'border-slate-800 bg-slate-900/70 text-slate-200 hover:border-cyan-500/50 hover:bg-slate-900 cursor-pointer';
 
-                  if (isSelected && !revealed) {
-                    optionStyle =
-                      'border-cyan-500 bg-cyan-950/30 text-white ring-1 ring-cyan-500/40';
-                  }
-
-                  if (revealed) {
-                    if (isAnswerKey) {
-                      optionStyle =
-                        'border-emerald-500 bg-emerald-950/40 text-emerald-200 font-semibold';
-                    } else if (isSelected && !isAnswerKey) {
-                      optionStyle =
-                        'border-red-500/60 bg-red-950/30 text-red-200 line-through';
-                    } else {
-                      optionStyle = 'border-slate-800/60 bg-slate-950/40 text-slate-400 opacity-60';
+                    if (isQuestionAnswered) {
+                      if (isAnswerKey) {
+                        optionStyle =
+                          'border-emerald-500 bg-emerald-950/40 text-emerald-100 font-semibold cursor-default';
+                      } else if (isSelected && !isAnswerKey) {
+                        optionStyle =
+                          'border-rose-500/70 bg-rose-950/35 text-rose-100 cursor-default';
+                      } else {
+                        optionStyle =
+                          'border-slate-800/80 bg-slate-950/60 text-slate-300 cursor-default';
+                      }
                     }
-                  }
 
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={revealed}
-                      onClick={() => handleSelectOption(q.id, opt.id)}
-                      className={`w-full p-3 rounded-lg border text-left text-xs sm:text-sm transition-all flex items-start gap-3 cyber-focus-ring ${optionStyle}`}
-                    >
-                      <span className="font-mono font-bold w-5 h-5 rounded bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0 text-xs">
-                        {opt.id}
-                      </span>
-                      <span className="flex-1">{opt.text}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`w-full p-3.5 rounded-lg border text-left text-xs sm:text-sm transition-all flex items-start gap-3 focus-within:ring-2 focus-within:ring-cyan-400 focus-within:ring-offset-1 focus-within:ring-offset-slate-950 ${optionStyle}`}
+                      >
+                        <input
+                          type="radio"
+                          name={`kc-${stableLessonId}-att${attemptNumber}-${q.id}`}
+                          value={opt.id}
+                          checked={isSelected}
+                          disabled={isQuestionAnswered}
+                          onChange={() => handleSelectOption(qIndex, q, opt.id)}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`font-mono font-bold w-6 h-6 rounded border flex items-center justify-center shrink-0 text-xs ${
+                            isQuestionAnswered && isAnswerKey
+                              ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                              : isQuestionAnswered && isSelected && !isAnswerKey
+                              ? 'bg-rose-950 border-rose-500 text-rose-300'
+                              : 'bg-slate-950 border-slate-700 text-slate-200'
+                          }`}
+                        >
+                          {opt.id}
+                        </span>
+                        <span className="flex-1 leading-relaxed">{opt.text}</span>
+                        {isQuestionAnswered && isAnswerKey && (
+                          <CheckCircle2
+                            className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {isQuestionAnswered && isSelected && !isAnswerKey && (
+                          <XCircle
+                            className="w-4 h-4 text-rose-400 shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
 
-              {/* Explanation (Shown when revealed) */}
-              {revealed && (
-                <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-2 text-xs">
-                  <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300">
+              {/* Instant Detailed Feedback */}
+              {isQuestionAnswered && (
+                <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-2.5 text-xs">
+                  <div className="p-3.5 rounded-lg bg-slate-900/95 border border-slate-800 text-slate-200 leading-relaxed">
                     <span className="font-bold text-white block mb-1">
-                      Why this is correct:
+                      {isCorrect ? 'Why this is correct:' : `Why ${correctOption?.id} is correct:`}
                     </span>
                     {q.explanation}
                   </div>
 
-                  <div className="text-slate-400 flex items-start gap-1.5 italic">
-                    <AlertCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                  <div className="text-slate-300 flex items-start gap-2 leading-relaxed">
+                    <AlertCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      <strong>Defensive Takeaway:</strong> {q.whyItMatters}
+                      <strong className="text-white">Defensive Takeaway:</strong> {q.whyItMatters}
                     </span>
                   </div>
                 </div>
@@ -191,83 +367,71 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
         })}
       </div>
 
-      {/* Quiz Controls & Results */}
-      <div className="pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-xs text-slate-400 font-mono">
-          {!revealed ? (
-            <span>
-              {answeredCount} of {totalQuestions} answered
-            </span>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <Award className="w-4 h-4 text-cyan-400" />
-              <span className="text-white font-bold text-sm">
-                Score: {score}/{totalQuestions} ({percentage}%)
-              </span>
-              {xpAwardedNote && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800 font-bold text-xs font-mono">
-                  {xpAwardedNote}
-                </span>
-              )}
-              <span className="text-slate-400">•</span>
-              <span className="text-cyan-400">
-                {score === 5
-                  ? 'Outstanding foundational grasp!'
-                  : score >= 3
-                  ? 'Solid understanding of core principles.'
-                  : 'Good review opportunity—re-read the lesson sections above.'}
-              </span>
+      {/* Completion State & Score Summary */}
+      <div
+        className={`pt-6 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          isAttemptComplete ? 'rounded-xl bg-slate-950/70 p-5 border border-cyan-500/30' : ''
+        }`}
+      >
+        <div className="space-y-1.5">
+          {!isAttemptComplete ? (
+            <div className="text-xs sm:text-sm text-slate-300 font-mono">
+              Answered {answeredCount} of {totalQuestions} questions — select an option above for instant feedback.
             </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  <span>KNOWLEDGE CHECK COMPLETED</span>
+                </span>
+                {xpAwardedNote && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800 font-bold text-xs font-mono">
+                    {xpAwardedNote}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Award className="w-5 h-5 text-cyan-400 shrink-0" aria-hidden="true" />
+                <span className="text-white font-bold text-base sm:text-lg">
+                  Final Score: {evaluation.score}/{evaluation.totalQuestions} ({evaluation.percentage}%)
+                </span>
+                <span className="text-slate-500" aria-hidden="true">•</span>
+                <span className="text-xs sm:text-sm text-cyan-300 font-medium">
+                  {evaluation.percentage === 100
+                    ? 'Excellent mastery across every scenario!'
+                    : evaluation.percentage >= 80
+                    ? 'Strong grasp of core defensive principles.'
+                    : evaluation.percentage >= 60
+                    ? 'Solid start — review any missed explanations above.'
+                    : 'Good review opportunity — re-read the lesson sections and try again.'}
+                </span>
+              </div>
+
+              <div className="text-xs text-slate-400 font-mono">
+                {savedRecord
+                  ? `Saved Best: ${savedRecord.bestScore}/${savedRecord.totalQuestions} (${savedRecord.bestPercentage}%) • Total Attempts: ${savedRecord.attempts} • `
+                  : ''}
+                Educational Progress — Not a Professional Certification
+              </div>
+            </>
           )}
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          {!revealed ? (
-            <Button
-              type="button"
-              variant="primary"
-              size="md"
-              disabled={answeredCount < totalQuestions}
-              onClick={() => {
-                setRevealed(true);
-                const scoreVal = calculateScore();
-                const scorePct = Math.round((scoreVal / totalQuestions) * 100);
-                const sessionKey = `kc_${topicTitle ? topicTitle.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'fundamentals'}_attempt`;
-                const res = recordQuizCompletion({
-                  categoryId: 'fundamentals',
-                  categoryTitle: topicTitle || 'Cybersecurity Fundamentals',
-                  difficulty: 'Beginner',
-                  totalQuestions,
-                  correctAnswers: scoreVal,
-                  scorePercentage: scorePct,
-                  xpEarned: 0,
-                  timeSpentSeconds: 90,
-                  sessionToken: sessionKey,
-                });
-                if (!res.isDuplicate) {
-                  setXpAwardedNote(`+${res.xpAwarded} XP Earned!`);
-                } else {
-                  setXpAwardedNote('Completed');
-                }
-              }}
-              className="w-full sm:w-auto"
-            >
-              Check Answers ({answeredCount}/{totalQuestions})
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              icon={<RotateCcw className="w-4 h-4" />}
-              iconPosition="left"
-              onClick={resetQuiz}
-              className="w-full sm:w-auto"
-            >
-              Try Again
-            </Button>
-          )}
-        </div>
+        {(isAttemptComplete || answeredCount > 0) && (
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            icon={<RotateCcw className="w-4 h-4" aria-hidden="true" />}
+            iconPosition="left"
+            onClick={handleRetryQuiz}
+            className="w-full sm:w-auto shrink-0"
+          >
+            Retry Quiz
+          </Button>
+        )}
       </div>
     </section>
   );

@@ -248,7 +248,12 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
         <SafePracticeNotice />
 
         {/* 9. Knowledge Check Quiz */}
-        <KnowledgeCheckQuiz questions={topic.knowledgeCheck} topicTitle={topic.title} />
+        <KnowledgeCheckQuiz
+          questions={topic.knowledgeCheck}
+          topicTitle={topic.title}
+          lessonId={topic.slug}
+          pathId={topic.slug}
+        />
 
         {/* 9.5 Module Gamification Completion Card */}
         <ModuleCompletionCard

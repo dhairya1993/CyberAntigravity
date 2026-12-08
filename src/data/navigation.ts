@@ -6,6 +6,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   { title: 'Scam Awareness', href: '/scam-awareness' },
   { title: 'Cyber IQ', href: '/cyber-iq', badge: 'Arena' },
   { title: 'Learn', href: '/learn' },
+  { title: 'Learning Paths', href: '/learning-paths' },
   { title: 'Tools', href: '/tools' },
   { title: 'Blog', href: '/blog' },
   { title: 'About', href: '/about' },
@@ -33,6 +34,7 @@ export const FOOTER_SECTIONS = {
     { title: 'What To Do If Scammed', href: '/scam-awareness/response' },
   ],
   education: [
+    { title: 'Learning Paths (6 Tracks)', href: '/learning-paths' },
     { title: 'Cyber IQ Quiz Arena', href: '/cyber-iq' },
     { title: 'Cybersecurity Learning Hub', href: '/learn' },
     { title: 'Student Progress & Achievements', href: '/learn/progress' },

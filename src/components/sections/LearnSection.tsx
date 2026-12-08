@@ -149,14 +149,14 @@ export const LearnSection: React.FC = () => {
 
               <Button
                 asLink
-                href="/learn"
+                href="/learning-paths"
                 variant="primary"
                 size="sm"
                 icon={<ArrowRight className="w-4 h-4" />}
                 iconPosition="right"
                 className="shrink-0 shadow-md shadow-cyan-500/20"
               >
-                Open Learning Hub
+                Explore 6 Learning Paths
               </Button>
             </div>
           </div>

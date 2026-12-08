@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { BLOG_ARTICLES } from '@/data/blogArticles';
 import { SCAM_EXPLORER_CATEGORIES } from '@/data/scamTypesExplorerData';
+import { LEARNING_PATHS } from '@/data/learningPaths';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,6 +28,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
+
+  const learningPathRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/learning-paths`,
+      lastModified: siteUpdateDate,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    },
+    ...LEARNING_PATHS.map((p) => ({
+      url: `${baseUrl}/learning-paths/${p.pathSlug}`,
+      lastModified: siteUpdateDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    })),
+    ...LEARNING_PATHS.flatMap((p) =>
+      p.lessons.map((l) => ({
+        url: `${baseUrl}/learning-paths/${p.pathSlug}/${l.lessonSlug}`,
+        lastModified: siteUpdateDate,
+        changeFrequency: 'monthly' as const,
+        priority: 0.85,
+      }))
+    ),
+  ];
 
   const legalRoutes: MetadataRoute.Sitemap = [
     {
@@ -194,6 +218,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    ...learningPathRoutes,
     ...scamCategoryRoutes,
     ...blogRoutes,
     ...legalRoutes,

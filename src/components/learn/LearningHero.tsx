@@ -58,26 +58,26 @@ export const LearningHero: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Button
               asLink
-              href="/learn/cybersecurity-fundamentals"
+              href="/learning-paths"
               variant="primary"
               size="lg"
               icon={<ArrowRight className="w-4 h-4" />}
               iconPosition="right"
               className="w-full sm:w-auto shadow-lg shadow-cyan-500/20"
             >
-              Start With the Basics
+              Explore 6 Learning Paths
             </Button>
 
             <Button
               asLink
-              href="#roadmap"
+              href="/learn/cybersecurity-fundamentals"
               variant="outline"
               size="lg"
               icon={<Compass className="w-4 h-4" />}
               iconPosition="left"
               className="w-full sm:w-auto border-slate-700 hover:border-cyan-500/50 hover:bg-slate-800/60"
             >
-              View Learning Roadmap
+              Start With the Basics
             </Button>
 
             <Button

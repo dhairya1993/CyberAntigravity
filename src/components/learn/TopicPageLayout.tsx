@@ -251,7 +251,7 @@ export const TopicPageLayout: React.FC<TopicPageLayoutProps> = ({ topic }) => {
         <KnowledgeCheckQuiz
           questions={topic.knowledgeCheck}
           topicTitle={topic.title}
-          lessonId={topic.slug}
+          lessonId={topic.slug === 'cybersecurity-fundamentals' ? 'intro-to-cybersecurity' : `${topic.slug}-check`}
           pathId={topic.slug}
         />
 

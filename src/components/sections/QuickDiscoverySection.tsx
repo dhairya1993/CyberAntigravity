@@ -27,10 +27,10 @@ interface DiscoveryItem {
 const DISCOVERY_ITEMS: DiscoveryItem[] = [
   {
     id: 'start-learning',
-    title: 'Start Learning',
-    subtitle: 'Step-by-step beginner curriculum, CIA triad, and 9-level cybersecurity roadmap.',
-    href: '/learn',
-    actionText: 'Explore Learning Paths',
+    title: 'Learning Paths',
+    subtitle: '6 structured cybersecurity tracks and 30 lessons with interactive knowledge checks.',
+    href: '/learning-paths',
+    actionText: 'Explore 6 Learning Paths',
     icon: <GraduationCap className="w-5 h-5 text-cyan-400" aria-hidden="true" />,
     borderHover: 'hover:border-cyan-500/50',
     accentBg: 'bg-cyan-950/40 border-cyan-800/60',

@@ -1,11 +1,69 @@
 /**
  * Client-Side Learning & Lesson Knowledge-Check Progress Storage
  * Tracks completed lessons, quiz scores, and learning-path progress locally.
+ * Separates canonical Learning Path IDs from Lesson IDs and safely migrates Stage 2 v1 records.
  * Pure client-side persistence with strict validation, deduplication, and zero PII/passwords.
  */
 
 export const LEARNING_PROGRESS_STORAGE_KEY = 'cyberantigravity_learning_progress_v1';
 export const LEARNING_PROGRESS_UPDATE_EVENT = 'cyberantigravity_learning_progress_update';
+export const CURRENT_PROGRESS_VERSION = 2;
+
+export const CANONICAL_PATH_LESSONS: Record<string, readonly string[]> = {
+  'cybersecurity-fundamentals': [
+    'intro-to-cybersecurity',
+    'cia-triad',
+    'common-threats-and-vulnerabilities',
+    'authentication-and-access-control',
+    'security-hygiene',
+  ],
+  'ethical-hacking-fundamentals': [
+    'ethical-hacking-principles',
+    'legal-authorization-and-scope',
+    'reconnaissance-concepts',
+    'vulnerability-assessment',
+    'responsible-disclosure',
+  ],
+  'network-security': [
+    'networking-fundamentals',
+    'tcp-ip-and-dns',
+    'firewalls',
+    'network-threats',
+    'secure-network-practices',
+  ],
+  'web-application-security': [
+    'http-and-https',
+    'owasp-top-10-concepts',
+    'sql-injection-prevention',
+    'xss-prevention',
+    'secure-auth-and-sessions',
+  ],
+  'phishing-and-scam-awareness': [
+    'phishing-fundamentals',
+    'upi-and-qr-scams',
+    'fake-job-scams',
+    'online-shopping-fraud',
+    'social-engineering',
+  ],
+  'digital-privacy-and-personal-security': [
+    'digital-footprint',
+    'password-and-passkey-security',
+    'two-factor-authentication',
+    'identity-theft-prevention',
+    'personal-data-protection',
+  ],
+};
+
+export const CANONICAL_LESSON_TO_PATH: Record<string, string> = Object.fromEntries(
+  Object.entries(CANONICAL_PATH_LESSONS).flatMap(([pathId, lessons]) =>
+    lessons.map((lessonId) => [lessonId, pathId])
+  )
+);
+
+// Legacy Stage 2 lesson IDs that previously collided with parent path IDs
+const LEGACY_LESSON_ID_MIGRATIONS: Record<string, string> = {
+  'cybersecurity-fundamentals': 'intro-to-cybersecurity',
+};
 
 export interface QuizQuestionEvalInput {
   id: string;
@@ -72,7 +130,7 @@ export interface OverallLearningSummary {
 }
 
 export const DEFAULT_LEARNING_PROGRESS_STATE: LearningProgressState = {
-  version: 1,
+  version: CURRENT_PROGRESS_VERSION,
   completedLessons: {},
   paths: {},
   processedSubmissionTokens: [],
@@ -80,7 +138,7 @@ export const DEFAULT_LEARNING_PROGRESS_STATE: LearningProgressState = {
 };
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const MAX_SUBMISSION_TOKENS = 100;
+const MAX_SUBMISSION_TOKENS = 150;
 
 type Listener = () => void;
 let listeners: Listener[] = [];
@@ -90,7 +148,7 @@ let memoryFallbackState: LearningProgressState = cloneDefaultState();
 
 function cloneDefaultState(): LearningProgressState {
   return {
-    version: 1,
+    version: CURRENT_PROGRESS_VERSION,
     completedLessons: {},
     paths: {},
     processedSubmissionTokens: [],
@@ -113,6 +171,64 @@ export function normalizeStableId(rawId: unknown, fallback: string = 'general-le
   return cleaned;
 }
 
+export function isValidCanonicalPathId(pathId: unknown): pathId is string {
+  return (
+    typeof pathId === 'string' &&
+    Object.prototype.hasOwnProperty.call(CANONICAL_PATH_LESSONS, pathId)
+  );
+}
+
+export function isValidCanonicalLessonId(lessonId: unknown): lessonId is string {
+  return (
+    typeof lessonId === 'string' &&
+    Object.prototype.hasOwnProperty.call(CANONICAL_LESSON_TO_PATH, lessonId)
+  );
+}
+
+export function getCanonicalParentPathId(lessonId: unknown): string | null {
+  if (typeof lessonId !== 'string') return null;
+  const normalized = normalizeStableId(lessonId, '');
+  if (!normalized) return null;
+  const migrated = LEGACY_LESSON_ID_MIGRATIONS[normalized] || normalized;
+  return Object.prototype.hasOwnProperty.call(CANONICAL_LESSON_TO_PATH, migrated)
+    ? CANONICAL_LESSON_TO_PATH[migrated]
+    : null;
+}
+
+/**
+ * Resolves a lessonId and optional pathId into distinct, non-colliding canonical identifiers.
+ */
+export function resolveCanonicalIds(
+  rawLessonId: unknown,
+  rawPathId?: unknown
+): { lessonId: string; pathId: string; isCanonicalLesson: boolean } | null {
+  const initialLesson = normalizeStableId(rawLessonId, '');
+  if (!initialLesson) return null;
+
+  const lessonId = LEGACY_LESSON_ID_MIGRATIONS[initialLesson] || initialLesson;
+  const mappedParent = Object.prototype.hasOwnProperty.call(CANONICAL_LESSON_TO_PATH, lessonId)
+    ? CANONICAL_LESSON_TO_PATH[lessonId]
+    : null;
+
+  if (mappedParent) {
+    return {
+      lessonId,
+      pathId: mappedParent,
+      isCanonicalLesson: true,
+    };
+  }
+
+  const normalizedPath = normalizeStableId(rawPathId, '');
+  const pathId =
+    normalizedPath && normalizedPath !== lessonId ? normalizedPath : 'custom-learning-path';
+
+  return {
+    lessonId,
+    pathId,
+    isCanonicalLesson: false,
+  };
+}
+
 function sanitizeNonNegativeInt(val: unknown, fallback: number = 0): number {
   return typeof val === 'number' && Number.isFinite(val) && val >= 0 ? Math.floor(val) : fallback;
 }
@@ -121,6 +237,32 @@ function sanitizeTitle(val: unknown, fallback: string): string {
   if (typeof val !== 'string') return fallback;
   const cleaned = val.replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 120);
   return cleaned || fallback;
+}
+
+function mergeLessonRecords(
+  existing: LessonProgressRecord,
+  incoming: LessonProgressRecord
+): LessonProgressRecord {
+  const useIncomingLast = incoming.lastAttemptAt >= existing.lastAttemptAt;
+  const firstCompletedAt =
+    existing.firstCompletedAt > 0 && incoming.firstCompletedAt > 0
+      ? Math.min(existing.firstCompletedAt, incoming.firstCompletedAt)
+      : existing.firstCompletedAt || incoming.firstCompletedAt;
+
+  return {
+    lessonId: existing.lessonId,
+    pathId: existing.pathId,
+    title: incoming.title || existing.title,
+    completed: existing.completed || incoming.completed,
+    lastScore: useIncomingLast ? incoming.lastScore : existing.lastScore,
+    bestScore: Math.max(existing.bestScore, incoming.bestScore),
+    totalQuestions: Math.max(existing.totalQuestions, incoming.totalQuestions),
+    lastPercentage: useIncomingLast ? incoming.lastPercentage : existing.lastPercentage,
+    bestPercentage: Math.max(existing.bestPercentage, incoming.bestPercentage),
+    attempts: existing.attempts + incoming.attempts,
+    firstCompletedAt,
+    lastAttemptAt: Math.max(existing.lastAttemptAt, incoming.lastAttemptAt),
+  };
 }
 
 /**
@@ -197,7 +339,7 @@ export function isLearningStorageAvailable(): boolean {
 }
 
 /**
- * Validates and sanitizes arbitrary parsed storage payloads.
+ * Validates, sanitizes, and safely migrates Stage 2 v1 records into v2 path/lesson structure.
  */
 export function sanitizeLearningProgressState(raw: unknown): LearningProgressState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -207,23 +349,39 @@ export function sanitizeLearningProgressState(raw: unknown): LearningProgressSta
   const input = raw as Record<string, unknown>;
   const completedLessons: Record<string, LessonProgressRecord> = {};
 
-  if (input.completedLessons && typeof input.completedLessons === 'object' && !Array.isArray(input.completedLessons)) {
+  if (
+    input.completedLessons &&
+    typeof input.completedLessons === 'object' &&
+    !Array.isArray(input.completedLessons)
+  ) {
     for (const [key, val] of Object.entries(input.completedLessons as Record<string, unknown>)) {
       if (FORBIDDEN_KEYS.has(key) || !val || typeof val !== 'object' || Array.isArray(val)) continue;
       const rec = val as Record<string, unknown>;
-      const lessonId = normalizeStableId(rec.lessonId ?? key, '');
-      if (!lessonId) continue;
+      const resolved = resolveCanonicalIds(rec.lessonId ?? key, rec.pathId);
+      if (!resolved) continue;
 
       const totalQuestions = Math.max(1, sanitizeNonNegativeInt(rec.totalQuestions, 5));
       const lastScore = Math.min(totalQuestions, sanitizeNonNegativeInt(rec.lastScore, 0));
-      const bestScore = Math.min(totalQuestions, Math.max(lastScore, sanitizeNonNegativeInt(rec.bestScore, lastScore)));
-      const lastPercentage = Math.min(100, sanitizeNonNegativeInt(rec.lastPercentage, Math.round((lastScore / totalQuestions) * 100)));
-      const bestPercentage = Math.min(100, Math.max(lastPercentage, sanitizeNonNegativeInt(rec.bestPercentage, Math.round((bestScore / totalQuestions) * 100))));
+      const bestScore = Math.min(
+        totalQuestions,
+        Math.max(lastScore, sanitizeNonNegativeInt(rec.bestScore, lastScore))
+      );
+      const lastPercentage = Math.min(
+        100,
+        sanitizeNonNegativeInt(rec.lastPercentage, Math.round((lastScore / totalQuestions) * 100))
+      );
+      const bestPercentage = Math.min(
+        100,
+        Math.max(
+          lastPercentage,
+          sanitizeNonNegativeInt(rec.bestPercentage, Math.round((bestScore / totalQuestions) * 100))
+        )
+      );
 
-      completedLessons[lessonId] = {
-        lessonId,
-        pathId: normalizeStableId(rec.pathId, lessonId),
-        title: sanitizeTitle(rec.title, lessonId),
+      const cleanRecord: LessonProgressRecord = {
+        lessonId: resolved.lessonId,
+        pathId: resolved.pathId,
+        title: sanitizeTitle(rec.title, resolved.lessonId),
         completed: Boolean(rec.completed),
         lastScore,
         bestScore,
@@ -234,6 +392,15 @@ export function sanitizeLearningProgressState(raw: unknown): LearningProgressSta
         firstCompletedAt: sanitizeNonNegativeInt(rec.firstCompletedAt, 0),
         lastAttemptAt: sanitizeNonNegativeInt(rec.lastAttemptAt, 0),
       };
+
+      if (completedLessons[resolved.lessonId]) {
+        completedLessons[resolved.lessonId] = mergeLessonRecords(
+          completedLessons[resolved.lessonId],
+          cleanRecord
+        );
+      } else {
+        completedLessons[resolved.lessonId] = cleanRecord;
+      }
     }
   }
 
@@ -242,38 +409,66 @@ export function sanitizeLearningProgressState(raw: unknown): LearningProgressSta
     for (const [key, val] of Object.entries(input.paths as Record<string, unknown>)) {
       if (FORBIDDEN_KEYS.has(key) || !val || typeof val !== 'object' || Array.isArray(val)) continue;
       const p = val as Record<string, unknown>;
-      const pathId = normalizeStableId(p.pathId ?? key, '');
-      if (!pathId) continue;
+      const rawPathId = normalizeStableId(p.pathId ?? key, '');
+      if (!rawPathId) continue;
 
       const rawList = Array.isArray(p.completedLessonIds) ? p.completedLessonIds : [];
-      const uniqueIds = Array.from(
-        new Set(
-          rawList
-            .map((item) => normalizeStableId(item, ''))
-            .filter((id) => Boolean(id))
-        )
-      );
+      for (const item of rawList) {
+        const resolvedItem = resolveCanonicalIds(item, rawPathId);
+        if (!resolvedItem) continue;
+        const targetPath = resolvedItem.pathId;
+        if (!paths[targetPath]) {
+          paths[targetPath] = {
+            pathId: targetPath,
+            completedLessonIds: [],
+            lastUpdatedAt: sanitizeNonNegativeInt(p.lastUpdatedAt, 0),
+          };
+        }
+        if (!paths[targetPath].completedLessonIds.includes(resolvedItem.lessonId)) {
+          paths[targetPath].completedLessonIds.push(resolvedItem.lessonId);
+        }
+        paths[targetPath].lastUpdatedAt = Math.max(
+          paths[targetPath].lastUpdatedAt,
+          sanitizeNonNegativeInt(p.lastUpdatedAt, 0)
+        );
+      }
+    }
+  }
 
-      paths[pathId] = {
-        pathId,
-        completedLessonIds: uniqueIds,
-        lastUpdatedAt: sanitizeNonNegativeInt(p.lastUpdatedAt, 0),
+  // Ensure every completed lesson is indexed under its parent pathId
+  for (const record of Object.values(completedLessons)) {
+    if (!record.completed) continue;
+    if (!paths[record.pathId]) {
+      paths[record.pathId] = {
+        pathId: record.pathId,
+        completedLessonIds: [],
+        lastUpdatedAt: record.lastAttemptAt,
       };
     }
+    if (!paths[record.pathId].completedLessonIds.includes(record.lessonId)) {
+      paths[record.pathId].completedLessonIds.push(record.lessonId);
+    }
+    paths[record.pathId].lastUpdatedAt = Math.max(
+      paths[record.pathId].lastUpdatedAt,
+      record.lastAttemptAt
+    );
   }
 
   const processedSubmissionTokens = Array.isArray(input.processedSubmissionTokens)
     ? Array.from(
         new Set(
           input.processedSubmissionTokens
-            .filter((t): t is string => typeof t === 'string' && t.trim().length > 0 && t.length <= 120)
+            .filter(
+              (t): t is string =>
+                typeof t === 'string' && t.trim().length > 0 && t.length <= 120
+            )
             .map((t) => t.trim())
         )
       ).slice(-MAX_SUBMISSION_TOKENS)
     : [];
 
   return {
-    version: Math.max(1, sanitizeNonNegativeInt(input.version, 1)),
+    version: CURRENT_PROGRESS_VERSION,
     completedLessons,
     paths,
     processedSubmissionTokens,
@@ -282,7 +477,7 @@ export function sanitizeLearningProgressState(raw: unknown): LearningProgressSta
 }
 
 /**
- * Loads learning progress safely from localStorage, or falls back to in-memory state.
+ * Loads learning progress safely from localStorage, migrating v1 records if needed.
  */
 export function loadLearningProgressState(): LearningProgressState {
   if (!isLearningStorageAvailable()) {
@@ -296,6 +491,23 @@ export function loadLearningProgressState(): LearningProgressState {
     }
     const parsed = JSON.parse(raw);
     const sanitized = sanitizeLearningProgressState(parsed);
+
+    // Persist automatic v1 -> v2 migration silently without discarding user progress
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      !Array.isArray(parsed) &&
+      (parsed as Record<string, unknown>).version !== CURRENT_PROGRESS_VERSION
+    ) {
+      try {
+        const migratedSerialized = JSON.stringify(sanitized);
+        window.localStorage.setItem(LEARNING_PROGRESS_STORAGE_KEY, migratedSerialized);
+        cachedRaw = migratedSerialized;
+      } catch {
+        // Ignore storage write restriction during read-migration
+      }
+    }
+
     memoryFallbackState = sanitized;
     return sanitized;
   } catch {
@@ -393,32 +605,46 @@ export interface RecordLessonQuizInput {
 
 export interface RecordLessonQuizResult {
   state: LearningProgressState;
-  record: LessonProgressRecord;
+  record: LessonProgressRecord | null;
   isDuplicateSubmission: boolean;
   isFirstCompletion: boolean;
+  isInvalidId?: boolean;
 }
 
 /**
- * Records a completed lesson Knowledge Check with duplicate-submission protection.
- * Preserves best score across retries and works even if localStorage is unavailable.
+ * Records a completed lesson Knowledge Check with duplicate-submission protection
+ * and canonical lesson-to-path mapping. Preserves best score across retries.
  */
 export function recordLessonQuizCompletion(input: RecordLessonQuizInput): RecordLessonQuizResult {
-  const stableLessonId = normalizeStableId(input.lessonId);
-  const stablePathId = normalizeStableId(input.pathId ?? stableLessonId, stableLessonId);
+  const current = loadLearningProgressState();
+  const resolved = resolveCanonicalIds(input.lessonId, input.pathId);
+
+  if (!resolved) {
+    return {
+      state: current,
+      record: null,
+      isDuplicateSubmission: false,
+      isFirstCompletion: false,
+      isInvalidId: true,
+    };
+  }
+
+  const { lessonId: stableLessonId, pathId: stablePathId } = resolved;
   const safeTitle = sanitizeTitle(input.title, stableLessonId);
   const totalQuestions = Math.max(1, sanitizeNonNegativeInt(input.totalQuestions, 5));
   const boundedScore = Math.min(totalQuestions, sanitizeNonNegativeInt(input.score, 0));
   const percentage = Math.round((boundedScore / totalQuestions) * 100);
-  const timestamp = typeof input.now === 'number' && Number.isFinite(input.now) ? Math.floor(input.now) : Date.now();
+  const timestamp =
+    typeof input.now === 'number' && Number.isFinite(input.now)
+      ? Math.floor(input.now)
+      : Date.now();
   const cleanToken =
     typeof input.submissionToken === 'string' && input.submissionToken.trim().length > 0
       ? input.submissionToken.trim().slice(0, 120)
       : null;
 
-  const current = loadLearningProgressState();
   const existingRecord = current.completedLessons[stableLessonId];
 
-  // Block accidental multiple submissions for the same attempt token
   if (cleanToken && current.processedSubmissionTokens.includes(cleanToken) && existingRecord) {
     return {
       state: current,
@@ -466,11 +692,13 @@ export function recordLessonQuizCompletion(input: RecordLessonQuizInput): Record
   );
 
   const nextTokens = cleanToken
-    ? Array.from(new Set([...current.processedSubmissionTokens, cleanToken])).slice(-MAX_SUBMISSION_TOKENS)
+    ? Array.from(new Set([...current.processedSubmissionTokens, cleanToken])).slice(
+        -MAX_SUBMISSION_TOKENS
+      )
     : current.processedSubmissionTokens;
 
   const nextState: LearningProgressState = {
-    version: 1,
+    version: CURRENT_PROGRESS_VERSION,
     completedLessons: {
       ...current.completedLessons,
       [stableLessonId]: updatedRecord,
@@ -503,11 +731,27 @@ export function recordLessonQuizCompletion(input: RecordLessonQuizInput): Record
 export function getPathProgressSummary(
   state: LearningProgressState,
   pathId: string,
-  expectedLessonIds: readonly string[]
+  expectedLessonIds?: readonly string[]
 ): PathProgressSummary {
-  const stablePathId = normalizeStableId(pathId);
+  const stablePathId = normalizeStableId(pathId, '');
+  if (!stablePathId) {
+    return {
+      pathId: '',
+      completedCount: 0,
+      totalCount: 0,
+      percentage: 0,
+      completedLessonIds: [],
+      averageBestPercentage: 0,
+    };
+  }
+
+  const canonicalExpected =
+    expectedLessonIds && expectedLessonIds.length > 0
+      ? expectedLessonIds
+      : CANONICAL_PATH_LESSONS[stablePathId] || [];
+
   const normalizedExpected = Array.from(
-    new Set(expectedLessonIds.map((id) => normalizeStableId(id, '')).filter(Boolean))
+    new Set(canonicalExpected.map((id) => normalizeStableId(id, '')).filter(Boolean))
   );
 
   const pathRecord = state.paths[stablePathId];
@@ -534,6 +778,26 @@ export function getPathProgressSummary(
     completedLessonIds,
     averageBestPercentage,
   };
+}
+
+/**
+ * Recommends the next incomplete lesson in a learning path (or null if all completed).
+ */
+export function getRecommendedNextLessonId(
+  state: LearningProgressState,
+  pathId: string,
+  orderedLessonIds?: readonly string[]
+): string | null {
+  const lessons =
+    orderedLessonIds && orderedLessonIds.length > 0
+      ? orderedLessonIds
+      : CANONICAL_PATH_LESSONS[pathId] || [];
+  if (lessons.length === 0) return null;
+
+  const summary = getPathProgressSummary(state, pathId, lessons);
+  const completedSet = new Set(summary.completedLessonIds);
+  const next = lessons.find((id) => !completedSet.has(id));
+  return next ?? null;
 }
 
 /**

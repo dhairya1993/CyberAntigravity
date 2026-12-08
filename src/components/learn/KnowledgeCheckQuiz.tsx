@@ -13,10 +13,11 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useGamification } from '@/hooks/useGamification';
+import type { CyberIqCategoryId } from '@/types/cyberIq';
 import {
   evaluateQuizAnswers,
   recordLessonQuizCompletion,
-  normalizeStableId,
+  resolveCanonicalIds,
   subscribeLearningProgress,
   getLearningProgressSnapshot,
   getLearningProgressServerSnapshot,
@@ -28,6 +29,8 @@ interface KnowledgeCheckQuizProps {
   lessonId?: string;
   pathId?: string;
   description?: string;
+  gamificationCategoryId?: CyberIqCategoryId;
+  difficultyLabel?: 'Beginner' | 'Intermediate' | 'Advanced';
 }
 
 const emptySubscribe = () => () => {};
@@ -46,6 +49,8 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
   lessonId,
   pathId,
   description,
+  gamificationCategoryId = 'fundamentals',
+  difficultyLabel = 'Beginner',
 }) => {
   const isMounted = useIsMounted();
   const { recordQuizCompletion } = useGamification();
@@ -55,11 +60,12 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
     getLearningProgressServerSnapshot
   );
 
-  const stableLessonId = normalizeStableId(
-    lessonId || topicTitle,
-    'cybersecurity-fundamentals'
+  const resolvedIds = resolveCanonicalIds(
+    lessonId || topicTitle || 'intro-to-cybersecurity',
+    pathId || 'cybersecurity-fundamentals'
   );
-  const stablePathId = normalizeStableId(pathId || stableLessonId, stableLessonId);
+  const stableLessonId = resolvedIds?.lessonId || 'intro-to-cybersecurity';
+  const stablePathId = resolvedIds?.pathId || 'cybersecurity-fundamentals';
   const savedRecord = isMounted
     ? learningProgress.completedLessons[stableLessonId] ?? null
     : null;
@@ -120,9 +126,9 @@ export const KnowledgeCheckQuiz: React.FC<KnowledgeCheckQuizProps> = ({
         // 2. Integrate with existing gamification profile (deduplicated per lesson)
         const gamificationSessionKey = `kc_${stableLessonId}_v1`;
         const xpResult = recordQuizCompletion({
-          categoryId: 'fundamentals',
+          categoryId: gamificationCategoryId,
           categoryTitle: topicTitle || 'Cybersecurity Fundamentals',
-          difficulty: 'Beginner',
+          difficulty: difficultyLabel,
           totalQuestions: finalEval.totalQuestions,
           correctAnswers: finalEval.score,
           scorePercentage: finalEval.percentage,

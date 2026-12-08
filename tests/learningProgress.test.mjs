@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import {
   LEARNING_PROGRESS_STORAGE_KEY,
+  CURRENT_PROGRESS_VERSION,
   evaluateQuizAnswers,
   sanitizeLearningProgressState,
   loadLearningProgressState,
@@ -234,9 +235,9 @@ describe('Stage 2 Knowledge Check — Storage, Deduplication & Retry Behavior', 
 
   test('Retry behavior: preserves bestScore and firstCompletedAt while updating attempts and lastScore', () => {
     const attempt1 = recordLessonQuizCompletion({
-      lessonId: 'cybersecurity-fundamentals',
-      pathId: 'level-1',
-      title: 'Cybersecurity Fundamentals',
+      lessonId: 'cia-triad',
+      pathId: 'cybersecurity-fundamentals',
+      title: 'The CIA Triad',
       score: 5,
       totalQuestions: 5,
       submissionToken: 'att-1',
@@ -246,9 +247,9 @@ describe('Stage 2 Knowledge Check — Storage, Deduplication & Retry Behavior', 
 
     // Retry with lower score (3/5) -> bestScore stays 5, lastScore updates to 3
     const attempt2 = recordLessonQuizCompletion({
-      lessonId: 'cybersecurity-fundamentals',
-      pathId: 'level-1',
-      title: 'Cybersecurity Fundamentals',
+      lessonId: 'cia-triad',
+      pathId: 'cybersecurity-fundamentals',
+      title: 'The CIA Triad',
       score: 3,
       totalQuestions: 5,
       submissionToken: 'att-2',
@@ -264,7 +265,7 @@ describe('Stage 2 Knowledge Check — Storage, Deduplication & Retry Behavior', 
     assert.equal(attempt2.record.bestPercentage, 100);
     assert.equal(attempt2.record.firstCompletedAt, 1000);
     assert.equal(attempt2.record.lastAttemptAt, 2000);
-    assert.equal(attempt2.state.paths['level-1'].completedLessonIds.length, 1);
+    assert.equal(attempt2.state.paths['cybersecurity-fundamentals'].completedLessonIds.length, 1);
   });
 
   test('Progress calculations: getPathProgressSummary & getOverallLearningSummary compute accurate metrics', () => {
@@ -333,7 +334,7 @@ describe('Stage 2 Knowledge Check — Storage, Deduplication & Retry Behavior', 
         },
       },
     });
-    assert.equal(sanitized.version, 1);
+    assert.equal(sanitized.version, CURRENT_PROGRESS_VERSION);
     assert.equal(sanitized.completedLessons['valid-lesson'].lastScore, 5);
     assert.equal(sanitized.completedLessons['valid-lesson'].bestScore, 5);
     assert.equal(sanitized.completedLessons['valid-lesson'].lastPercentage, 100);

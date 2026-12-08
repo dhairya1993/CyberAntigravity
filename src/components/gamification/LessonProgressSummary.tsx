@@ -9,6 +9,8 @@ import {
   getLearningProgressServerSnapshot,
   subscribeLearningProgress,
   DEFAULT_LEARNING_PROGRESS_STATE,
+  isValidCanonicalPathId,
+  isValidCanonicalLessonId,
 } from '@/lib/learningProgress';
 
 const emptySubscribe = () => () => {};
@@ -121,7 +123,11 @@ export function LessonProgressSummary() {
                   Score: {lesson.bestScore}/{lesson.totalQuestions}
                 </span>
                 <Link
-                  href={`/learn/${lesson.lessonId}#knowledge-check`}
+                  href={
+                    isValidCanonicalPathId(lesson.pathId) && isValidCanonicalLessonId(lesson.lessonId)
+                      ? `/learning-paths/${lesson.pathId}/${lesson.lessonId}#knowledge-check`
+                      : '/learning-paths'
+                  }
                   className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <span>Review or Retry</span>

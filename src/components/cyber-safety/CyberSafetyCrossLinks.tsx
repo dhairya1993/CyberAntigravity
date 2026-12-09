@@ -21,13 +21,13 @@ export const CyberSafetyCrossLinks: React.FC = () => {
       icon: <ShieldAlert className="w-6 h-6 text-amber-400" />,
     },
     {
-      title: 'Structured Cybersecurity Learning',
-      badge: 'Modular Tracks',
+      title: 'Structured Learning Paths (6 Tracks)',
+      badge: '30 Lessons + Quizzes',
       badgeColor: 'border-cyan-800 text-cyan-300 bg-cyan-950/60',
       description:
-        'Advance beyond fundamental safety with comprehensive curriculums covering network defense, web security, and system architecture.',
-      href: '/learn',
-      ctaText: 'Explore Cybersecurity Learning Hub',
+        'Follow 6 progressive paths with 30 interactive lessons, fictional case studies, and 5-question knowledge checks across fundamentals, web, network, and scam defense.',
+      href: '/learning-paths',
+      ctaText: 'Start Learning Paths & Track Progress',
       icon: <GraduationCap className="w-6 h-6 text-cyan-400" />,
     },
     {

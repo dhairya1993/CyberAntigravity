@@ -1,4 +1,4 @@
-import { ToolItem, ToolCategory } from '@/types';
+import type { ToolItem, ToolCategory } from '@/types';
 
 export const TOOL_CATEGORIES: { id: ToolCategory | 'All'; label: string; iconName: string }[] = [
   { id: 'All', label: 'All Tools', iconName: 'Layers' },
@@ -49,9 +49,18 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['password-generator', 'password-reuse', 'cyber-hygiene'],
     relatedLearningLink: {
-      title: 'Digital Safety: Password Security',
-      href: '/learn/cybersecurity-fundamentals',
+      title: 'Password and Passkey Security',
+      href: '/learning-paths/digital-privacy-and-personal-security/password-and-passkey-security',
     },
+    recommendedNextLesson: {
+      title: 'Two-Factor Authentication',
+      pathTitle: 'Digital Privacy & Personal Security',
+      href: '/learning-paths/digital-privacy-and-personal-security/two-factor-authentication',
+    },
+    relatedTopics: [
+      { title: 'Password Security Guide', href: '/cyber-safety#password-security' },
+      { title: 'Two-Factor Authentication Guide', href: '/cyber-safety#two-factor-authentication' },
+    ],
     relatedArticleLink: {
       title: 'How to Create Stronger Passwords Without Making Them Hard to Remember',
       href: '/blog/strong-passwords',
@@ -89,9 +98,17 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['password-strength', 'password-reuse'],
     relatedLearningLink: {
-      title: 'Password Security & MFA Best Practices',
-      href: '/cyber-safety#password-security',
+      title: 'Password and Passkey Security',
+      href: '/learning-paths/digital-privacy-and-personal-security/password-and-passkey-security',
     },
+    recommendedNextLesson: {
+      title: 'Authentication & Access Control',
+      pathTitle: 'Cybersecurity Fundamentals',
+      href: '/learning-paths/cybersecurity-fundamentals/authentication-and-access-control',
+    },
+    relatedTopics: [
+      { title: 'Password Security Guide', href: '/cyber-safety#password-security' },
+    ],
     relatedArticleLink: {
       title: 'How to Create Stronger Passwords Without Making Them Hard to Remember',
       href: '/blog/strong-passwords',
@@ -131,9 +148,18 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['security-headers', 'cyber-hygiene'],
     relatedLearningLink: {
-      title: 'Web Security Fundamentals',
-      href: '/learn#roadmap',
+      title: 'HTTP and HTTPS Mechanics',
+      href: '/learning-paths/web-application-security/http-and-https',
     },
+    recommendedNextLesson: {
+      title: 'Phishing Fundamentals',
+      pathTitle: 'Phishing & Online Scam Awareness',
+      href: '/learning-paths/phishing-and-scam-awareness/phishing-fundamentals',
+    },
+    relatedTopics: [
+      { title: 'Website and URL Safety Guide', href: '/cyber-safety#website-url-safety' },
+      { title: 'Phishing Attacks Guide', href: '/cyber-safety#phishing' },
+    ],
     relatedArticleLink: {
       title: 'HTTPS Explained: What the Padlock Actually Means',
       href: '/blog/https-explained',
@@ -170,9 +196,18 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['password-strength', 'password-generator', 'cyber-hygiene'],
     relatedLearningLink: {
-      title: 'Account Security & MFA',
-      href: '/cyber-safety#account-security',
+      title: 'Authentication & Access Control',
+      href: '/learning-paths/cybersecurity-fundamentals/authentication-and-access-control',
     },
+    recommendedNextLesson: {
+      title: 'Password and Passkey Security',
+      pathTitle: 'Digital Privacy & Personal Security',
+      href: '/learning-paths/digital-privacy-and-personal-security/password-and-passkey-security',
+    },
+    relatedTopics: [
+      { title: 'Password Security Guide', href: '/cyber-safety#password-security' },
+      { title: 'Identity Theft Guide', href: '/cyber-safety#identity-theft' },
+    ],
     relatedArticleLink: {
       title: 'What Is Multi-Factor Authentication (MFA) and Why Does It Matter?',
       href: '/blog/multi-factor-authentication',
@@ -209,9 +244,18 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['url-explainer', 'cyber-hygiene'],
     relatedLearningLink: {
-      title: 'Web Application Security',
-      href: '/learn#roadmap',
+      title: 'OWASP Top 10 Concepts',
+      href: '/learning-paths/web-application-security/owasp-top-10-concepts',
     },
+    recommendedNextLesson: {
+      title: 'Cross-Site Scripting (XSS) Prevention',
+      pathTitle: 'Web Application Security',
+      href: '/learning-paths/web-application-security/xss-prevention',
+    },
+    relatedTopics: [
+      { title: 'Website and URL Safety Guide', href: '/cyber-safety#website-url-safety' },
+      { title: 'Public Wi-Fi Risks Guide', href: '/cyber-safety#public-wifi' },
+    ],
     relatedArticleLink: {
       title: 'How to Spot a Fake Website Before Entering Your Information',
       href: '/blog/fake-website-warning-signs',
@@ -249,9 +293,18 @@ export const ALL_TOOLS: ToolItem[] = [
     ],
     relatedToolSlugs: ['password-strength', 'password-reuse'],
     relatedLearningLink: {
-      title: 'Cyber Safety Hub Foundation',
-      href: '/cyber-safety',
+      title: 'Security Hygiene Lesson',
+      href: '/learning-paths/cybersecurity-fundamentals/security-hygiene',
     },
+    recommendedNextLesson: {
+      title: 'Personal Data Protection',
+      pathTitle: 'Digital Privacy & Personal Security',
+      href: '/learning-paths/digital-privacy-and-personal-security/personal-data-protection',
+    },
+    relatedTopics: [
+      { title: 'Malware and Ransomware Guide', href: '/cyber-safety#malware-ransomware' },
+      { title: 'Data Privacy Guide', href: '/cyber-safety#privacy-protection' },
+    ],
     relatedArticleLink: {
       title: 'How to Build a Basic Cyber Hygiene Routine',
       href: '/blog/cyber-hygiene',

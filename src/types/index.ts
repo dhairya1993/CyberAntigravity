@@ -73,6 +73,15 @@ export interface ToolItem {
     title: string;
     href: string;
   };
+  recommendedNextLesson?: {
+    title: string;
+    pathTitle: string;
+    href: string;
+  };
+  relatedTopics?: {
+    title: string;
+    href: string;
+  }[];
   relatedArticleLink?: {
     title: string;
     href: string;
@@ -181,14 +190,43 @@ export interface SafetyChecklistItem {
   topicAnchor?: string;
 }
 
+export interface SafetyTopicFictionalExample {
+  label: string;
+  channel: string;
+  scenario: string;
+  deceptionMechanism: string;
+}
+
+export interface SafetyTopicVictimResponse {
+  immediateSteps: string[];
+  indiaReporting: string[];
+  importantNotice: string;
+}
+
+export interface SafetyTopicRelatedResource {
+  title: string;
+  href: string;
+  type: 'Learning Path' | 'Lesson' | 'Tool' | 'Scam Guide' | 'Article';
+  description?: string;
+}
+
 export interface SafetyTopicDetail {
   id: string;
+  legacyAnchorIds?: string[];
   letter: string;
   category: string;
   title: string;
   iconName: string;
   readTime: string;
   summary: string;
+  whatItIs: string;
+  howItWorks: string[];
+  fictionalExample: SafetyTopicFictionalExample;
+  warningSigns: string[];
+  howToPrevent: string[];
+  victimResponse: SafetyTopicVictimResponse;
+  safetyChecklist: string[];
+  relatedResources: SafetyTopicRelatedResource[];
   coreConcepts: {
     title: string;
     description: string;

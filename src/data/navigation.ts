@@ -14,14 +14,15 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
 
 export const FOOTER_SECTIONS = {
   safety: [
-    { title: 'Cyber Safety Hub', href: '/cyber-safety' },
-    { title: 'Password Safety', href: '/cyber-safety#password-security' },
-    { title: 'Phishing Awareness', href: '/cyber-safety#phishing' },
-    { title: 'Account Security & MFA', href: '/cyber-safety#account-security' },
-    { title: 'Smartphone Protection', href: '/cyber-safety#smartphone-security' },
-    { title: 'Computer Hardening', href: '/cyber-safety#computer-security' },
-    { title: 'Scam Red Flags', href: '/cyber-safety#red-flags' },
-    { title: 'Emergency Response', href: '/cyber-safety#emergency-response' },
+    { title: 'Cyber Safety Hub (12 Topics)', href: '/cyber-safety' },
+    { title: 'Phishing Attacks', href: '/cyber-safety#phishing' },
+    { title: 'UPI & QR Code Scams', href: '/cyber-safety#upi-qr-scams' },
+    { title: 'Fake Job & Recruitment Scams', href: '/cyber-safety#fake-job-scams' },
+    { title: 'Password Security', href: '/cyber-safety#password-security' },
+    { title: 'Two-Factor Authentication', href: '/cyber-safety#two-factor-authentication' },
+    { title: 'Website & URL Safety', href: '/cyber-safety#website-url-safety' },
+    { title: 'Identity Theft & Privacy', href: '/cyber-safety#identity-theft' },
+    { title: 'Emergency Response (1930)', href: '/cyber-safety#emergency-response' },
   ],
   scams: [
     { title: 'Scam Awareness Hub', href: '/scam-awareness' },

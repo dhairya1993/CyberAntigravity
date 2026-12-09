@@ -97,12 +97,12 @@ export const CyberSafetyHero: React.FC = () => {
               {/* Quick Metrics Grid */}
               <div className="grid grid-cols-2 gap-3 py-4 border-b border-slate-800/80 text-left">
                 <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
-                  <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Core Domains</span>
+                  <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">Core Topics</span>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-xl font-extrabold text-cyan-400 font-mono">10</span>
-                    <span className="text-xs text-slate-300">Categories</span>
+                    <span className="text-xl font-extrabold text-cyan-400 font-mono">12</span>
+                    <span className="text-xs text-slate-300">Guides</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">Passwords to Wi-Fi</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">Phishing to Privacy</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">

@@ -11,7 +11,7 @@ import {
 import { WHAT_TO_DO_STEPS, REGIONAL_REPORTING_AUTHORITIES } from '@/data/scamAwarenessData';
 
 export const ScamResponseSteps: React.FC = () => {
-  const [selectedCountryCode, setSelectedCountryCode] = useState('US');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('IN');
 
   const selectedAuthority =
     REGIONAL_REPORTING_AUTHORITIES.find((a) => a.code === selectedCountryCode) ||
@@ -63,7 +63,63 @@ export const ScamResponseSteps: React.FC = () => {
             <span>CRITICAL WARNING: Beware of Secondary &quot;Asset Recovery&quot; Scams</span>
           </div>
           <p className="leading-relaxed">
-            If you recently lost funds to a scam, you may receive messages from self-proclaimed &quot;ethical hackers,&quot; &quot;recovery agents,&quot; or private investigators claiming they can retrieve your stolen money or cryptocurrency for a fee. <strong>These are 100% fraudulent secondary scams.</strong> Private individuals cannot legally or technically reverse cryptocurrency transactions or remote wire transfers. Never pay anyone to recover stolen funds.
+            If you recently lost funds to a scam, you may receive messages from self-proclaimed &quot;ethical hackers,&quot; &quot;recovery agents,&quot; or private investigators claiming they can retrieve your stolen money or cryptocurrency for a fee. <strong>These are fraudulent secondary scams.</strong> Reporting through official bank and cybercrime channels aids investigation and hold requests, but cannot guarantee financial recovery. Never pay anyone upfront to recover stolen funds.
+          </p>
+        </div>
+
+        {/* Dedicated India-Specific Fraud Response Spotlight */}
+        <div className="rounded-2xl border border-amber-800/50 bg-slate-900/80 p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-400 font-semibold block">
+                India Official Cyber Response Channels
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                Financial Fraud, UPI Scams &amp; Telecom Deception Response (India)
+              </h3>
+            </div>
+            <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60">
+              Helpline 1930
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+              <p className="font-bold text-white">1. Call 1930 Immediately</p>
+              <p className="text-slate-300 leading-relaxed">
+                Dial the 24&times;7 toll-free Cyber Financial Fraud Helpline <strong>1930</strong> right away for unauthorized UPI, card, or bank debits so bank/CFCFRMS hold alerts are triggered quickly.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+              <p className="font-bold text-white">2. Alert Bank &amp; Preserve UTR</p>
+              <p className="text-slate-300 leading-relaxed">
+                Lock cards/UPI via your official bank app, raise a PSP/NPCI UPI dispute (npci.org.in), and keep 12-digit UTR/Transaction IDs, timestamps, and chat screenshots safe.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+              <p className="font-bold text-white">3. Report on cybercrime.gov.in</p>
+              <p className="text-slate-300 leading-relaxed">
+                Log a formal cybercrime report with evidence at{' '}
+                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="text-cyan-400 underline hover:text-cyan-300">
+                  cybercrime.gov.in
+                </a>{' '}
+                and keep the acknowledgement number for bank and local police tracking.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+              <p className="font-bold text-white">4. Chakshu &amp; CERT-In</p>
+              <p className="text-slate-300 leading-relaxed">
+                Report suspicious scam calls, SMS, or WhatsApp messages on{' '}
+                <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener noreferrer" className="text-cyan-400 underline hover:text-cyan-300">
+                  sancharsaathi.gov.in
+                </a>{' '}
+                and system/network security incidents to CERT-In (<span className="font-mono">incident@cert-in.org.in</span>).
+              </p>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            <strong>Important Clarification:</strong> Swift reporting improves the chance of tracing and placing holds on fraudulent transfers, but filing a report does not guarantee recovery of lost money.
           </p>
         </div>
 

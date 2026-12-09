@@ -386,9 +386,9 @@ export const SuspiciousUrlLab: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-bold text-white">
+                <h2 className="text-lg sm:text-xl font-bold text-white">
                   {currentCase.title}
-                </h3>
+                </h2>
 
                 {/* Raw URL Display Card */}
                 <div className="space-y-1.5">

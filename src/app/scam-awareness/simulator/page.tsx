@@ -156,6 +156,39 @@ export default function ScamSimulatorPage() {
 
         {/* 3. SMS & Social Engineering Red Flag Sandbox */}
         <ScamDetectionLab />
+
+        {/* 4. Practical Learning Connections */}
+        <section className="py-10 border-t border-slate-800/80 bg-[#07090e]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-lg font-bold text-white mb-4">Connect Simulation Skills to Guides &amp; Tools</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <Link
+                href="/cyber-safety#phishing"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 text-slate-200 font-semibold transition-colors"
+              >
+                Phishing Attacks (12-Topic Guide) &rarr;
+              </Link>
+              <Link
+                href="/tools/url-explainer"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 text-slate-200 font-semibold transition-colors"
+              >
+                Inspect Links with URL Explainer &rarr;
+              </Link>
+              <Link
+                href="/learning-paths/phishing-and-scam-awareness"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/50 text-emerald-200 font-semibold transition-colors"
+              >
+                Phishing &amp; Scam Awareness Path &rarr;
+              </Link>
+              <Link
+                href="/scam-awareness/response"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/50 text-amber-200 font-semibold transition-colors"
+              >
+                Victim Response &amp; 1930 Guide &rarr;
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

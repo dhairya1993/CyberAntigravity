@@ -92,6 +92,103 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+interface ScamLearningConnection {
+  safetyTopic: { title: string; href: string };
+  recommendedLesson: { title: string; href: string };
+  relatedTool: { title: string; href: string };
+}
+
+const SCAM_LEARNING_CONNECTIONS: Record<string, ScamLearningConnection> = {
+  'banking-payment': {
+    safetyTopic: { title: 'UPI and QR Code Scams', href: '/cyber-safety#upi-qr-scams' },
+    recommendedLesson: {
+      title: 'UPI & QR Scams Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/upi-and-qr-scams',
+    },
+    relatedTool: { title: 'Scam & Phishing Simulator', href: '/scam-awareness/simulator' },
+  },
+  investment: {
+    safetyTopic: { title: 'Social Engineering Defense', href: '/cyber-safety#social-engineering' },
+    recommendedLesson: {
+      title: 'Social Engineering Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/social-engineering',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+  job: {
+    safetyTopic: { title: 'Fake Job & Recruitment Scams', href: '/cyber-safety#fake-job-scams' },
+    recommendedLesson: {
+      title: 'Fake Job Scams Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/fake-job-scams',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+  delivery: {
+    safetyTopic: { title: 'Website and URL Safety', href: '/cyber-safety#website-url-safety' },
+    recommendedLesson: {
+      title: 'Online Shopping Fraud Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/online-shopping-fraud',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+  'tech-support': {
+    safetyTopic: { title: 'Malware and Ransomware', href: '/cyber-safety#malware-ransomware' },
+    recommendedLesson: {
+      title: 'Common Threats & Vulnerabilities',
+      href: '/learning-paths/cybersecurity-fundamentals/common-threats-and-vulnerabilities',
+    },
+    relatedTool: { title: 'Cyber Hygiene Checklist', href: '/tools/cyber-hygiene' },
+  },
+  romance: {
+    safetyTopic: { title: 'Social Engineering Defense', href: '/cyber-safety#social-engineering' },
+    recommendedLesson: {
+      title: 'Social Engineering Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/social-engineering',
+    },
+    relatedTool: { title: 'Scam & Phishing Simulator', href: '/scam-awareness/simulator' },
+  },
+  'social-media': {
+    safetyTopic: { title: 'Social Engineering Defense', href: '/cyber-safety#social-engineering' },
+    recommendedLesson: {
+      title: 'Two-Factor Authentication Lesson',
+      href: '/learning-paths/digital-privacy-and-personal-security/two-factor-authentication',
+    },
+    relatedTool: { title: 'Password Reuse Risk Checker', href: '/tools/password-reuse' },
+  },
+  lottery: {
+    safetyTopic: { title: 'UPI and QR Code Scams', href: '/cyber-safety#upi-qr-scams' },
+    recommendedLesson: {
+      title: 'Phishing Fundamentals Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/phishing-fundamentals',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+  qr: {
+    safetyTopic: { title: 'UPI and QR Code Scams', href: '/cyber-safety#upi-qr-scams' },
+    recommendedLesson: {
+      title: 'UPI & QR Scams Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/upi-and-qr-scams',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+  'account-takeover': {
+    safetyTopic: { title: 'Two-Factor Authentication', href: '/cyber-safety#two-factor-authentication' },
+    recommendedLesson: {
+      title: 'Identity Theft Prevention Lesson',
+      href: '/learning-paths/digital-privacy-and-personal-security/identity-theft-prevention',
+    },
+    relatedTool: { title: 'Password Security Simulator', href: '/tools/password-strength' },
+  },
+  'fake-support': {
+    safetyTopic: { title: 'Social Engineering Defense', href: '/cyber-safety#social-engineering' },
+    recommendedLesson: {
+      title: 'Phishing Fundamentals Lesson',
+      href: '/learning-paths/phishing-and-scam-awareness/phishing-fundamentals',
+    },
+    relatedTool: { title: 'URL Structure Explainer', href: '/tools/url-explainer' },
+  },
+};
+
 export default async function ScamTypeDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const scam: ScamCategoryDetail | undefined = SCAM_EXPLORER_CATEGORIES.find(
@@ -333,6 +430,70 @@ export default async function ScamTypeDetailPage({ params }: PageProps) {
               <p className="text-[11px] text-slate-400 font-mono">
                 * All names, numbers, and links are strictly fictional representations created solely for cybersecurity awareness.
               </p>
+            </div>
+
+            {/* 5. Practical Learning Connections & India Fraud Reporting */}
+            <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-6 sm:p-8 space-y-6">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  Practical Learning Connections &amp; Victim Reporting
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                  Deepen your defense across Cyber Safety guides, interactive tools, and structured lessons.
+                </p>
+              </div>
+
+              {SCAM_LEARNING_CONNECTIONS[scam.slug] && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Link
+                    href={SCAM_LEARNING_CONNECTIONS[scam.slug].safetyTopic.href}
+                    className="p-4 rounded-xl border border-slate-800 bg-slate-950/80 hover:border-cyan-500/50 transition-colors group"
+                  >
+                    <span className="text-[10px] font-mono uppercase text-cyan-400 block mb-1">
+                      Related Cyber Safety Topic
+                    </span>
+                    <span className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
+                      {SCAM_LEARNING_CONNECTIONS[scam.slug].safetyTopic.title} &rarr;
+                    </span>
+                  </Link>
+                  <Link
+                    href={SCAM_LEARNING_CONNECTIONS[scam.slug].recommendedLesson.href}
+                    className="p-4 rounded-xl border border-slate-800 bg-slate-950/80 hover:border-emerald-500/50 transition-colors group"
+                  >
+                    <span className="text-[10px] font-mono uppercase text-emerald-400 block mb-1">
+                      Recommended Next Lesson
+                    </span>
+                    <span className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
+                      {SCAM_LEARNING_CONNECTIONS[scam.slug].recommendedLesson.title} &rarr;
+                    </span>
+                  </Link>
+                  <Link
+                    href={SCAM_LEARNING_CONNECTIONS[scam.slug].relatedTool.href}
+                    className="p-4 rounded-xl border border-slate-800 bg-slate-950/80 hover:border-purple-500/50 transition-colors group"
+                  >
+                    <span className="text-[10px] font-mono uppercase text-purple-400 block mb-1">
+                      Related Security Tool
+                    </span>
+                    <span className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+                      {SCAM_LEARNING_CONNECTIONS[scam.slug].relatedTool.title} &rarr;
+                    </span>
+                  </Link>
+                </div>
+              )}
+
+              <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-800/40 text-xs text-slate-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <strong className="text-amber-300">Targeted or lost money (India)?</strong> Immediately call{' '}
+                  <strong>1930</strong>, lock affected cards/UPI handles with your bank, keep UTR numbers and screenshots, and file a formal report at{' '}
+                  <span className="font-mono text-white">cybercrime.gov.in</span> (prompt reporting supports freeze/investigation attempts without guaranteeing recovery).
+                </div>
+                <Link
+                  href="/scam-awareness/response"
+                  className="text-xs font-bold text-amber-300 hover:text-amber-200 underline shrink-0"
+                >
+                  Full Response Protocol &rarr;
+                </Link>
+              </div>
             </div>
 
             {/* Bottom Actions & Navigation Bar */}

@@ -162,9 +162,9 @@ export const SecurityHeadersTool: React.FC = () => {
               </span>
               <span className="text-xs text-slate-400 font-mono">Response Header</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white font-mono tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-white font-mono tracking-tight">
               {selected.name}
-            </h3>
+            </h2>
           </div>
 
           {/* Recommended Configuration Box */}
@@ -180,18 +180,18 @@ export const SecurityHeadersTool: React.FC = () => {
           {/* What it Does & Why it Matters */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                 <Code2 className="w-3.5 h-3.5" /> What It Does:
-              </h4>
+              </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {selected.whatItDoes}
               </p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" /> Why It Matters:
-              </h4>
+              </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {selected.whyItMatters}
               </p>

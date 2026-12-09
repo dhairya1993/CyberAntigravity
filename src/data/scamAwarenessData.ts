@@ -953,10 +953,10 @@ export const REGIONAL_REPORTING_AUTHORITIES: ReportingAuthority[] = [
   {
     country: 'India',
     code: 'IN',
-    agencyName: 'National Cyber Crime Reporting Portal',
+    agencyName: 'National Cyber Crime Reporting Portal (I4C, MHA)',
     website: 'https://cybercrime.gov.in',
-    phone: '1930 (Cyber Financial Fraud Helpline)',
-    notes: 'Government of India initiative for reporting cybercrimes and financial online fraud. Call 1930 immediately to freeze fraudulent bank transactions.',
+    phone: '1930 (24×7 Cyber Financial Fraud Helpline)',
+    notes: 'For financial or UPI fraud in India, call 1930 immediately to log an alert in CFCFRMS and request bank/beneficiary transaction holds, contact your bank fraud desk directly, file evidence at cybercrime.gov.in, and report suspicious fraud calls or SMS via Sanchar Saathi Chakshu (sancharsaathi.gov.in). Prompt reporting supports investigation without guaranteeing recovery.',
   },
   {
     country: 'International / Other',

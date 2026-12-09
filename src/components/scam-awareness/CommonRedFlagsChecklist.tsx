@@ -167,7 +167,7 @@ export function CommonRedFlagsChecklist() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">Interactive Red Flag Self-Test</h4>
+                <h3 className="text-sm font-bold text-white">Interactive Red Flag Self-Test</h3>
                 <p className="text-xs text-slate-400">
                   Check flags you feel confident recognizing in real communications.
                 </p>

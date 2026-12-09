@@ -45,9 +45,9 @@ export const TrustDisclaimer: React.FC<TrustDisclaimerProps> = ({
               No Personal Data Required &bull; Runs in Browser
             </span>
           </div>
-          <h3 className="text-base font-bold text-white">
+          <h2 className="text-base font-bold text-white">
             Educational Guidance &bull; Independent Verification Mandatory
-          </h3>
+          </h2>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             CyberAntigravity provides educational scam-awareness information. No checklist or quiz can guarantee that a message, person, website, or transaction is safe.
           </p>

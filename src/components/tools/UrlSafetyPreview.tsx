@@ -82,9 +82,9 @@ export const UrlSafetyPreview: React.FC = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Pattern Demonstration • No External Network Requests
             </span>
           </div>
-          <h3 className="text-xl font-bold text-white tracking-tight">
+          <h2 className="text-xl font-bold text-white tracking-tight">
             Deceptive URL Pattern Simulator
-          </h3>
+          </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-xl">
             Learn how cyber scammers construct deceptive lookalike addresses and spoofed subdomains. (Educational demonstration only — not a live URL scanner).
           </p>

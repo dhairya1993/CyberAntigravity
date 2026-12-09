@@ -102,9 +102,9 @@ export const PasswordReuseTool: React.FC = () => {
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 backdrop-blur-md space-y-6">
         <div>
-          <h3 className="text-xl font-bold text-white tracking-tight">
+          <h2 className="text-xl font-bold text-white tracking-tight">
             Educational Password Reuse Risk Assessment
-          </h3>
+          </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Answer 5 quick questions about how you manage passwords across your personal and work accounts.
           </p>
@@ -124,9 +124,9 @@ export const PasswordReuseTool: React.FC = () => {
                     <span className="text-[11px] font-mono text-cyan-400 font-bold block mb-1">
                       Question {idx + 1} of {QUESTIONS.length}
                     </span>
-                    <h4 className="text-sm font-semibold text-white leading-snug">
+                    <h3 className="text-sm font-semibold text-white leading-snug">
                       {q.prompt}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-slate-400 mt-1">{q.subtext}</p>
                   </div>
 
@@ -172,7 +172,7 @@ export const PasswordReuseTool: React.FC = () => {
               </span>
             </div>
 
-            <h4 className="text-lg font-bold text-white">{riskResult.level}</h4>
+            <h3 className="text-lg font-bold text-white">{riskResult.level}</h3>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               {riskResult.summary}
             </p>

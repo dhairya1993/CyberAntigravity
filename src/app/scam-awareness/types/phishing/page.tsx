@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { PhishingLabInteractiveView } from '@/components/scam-awareness/phishing-lab/PhishingLabInteractiveView';
@@ -111,6 +112,32 @@ export default function PhishingLabPage() {
 
       <main id="main-content" className="flex-1">
         <PhishingLabInteractiveView />
+
+        <section className="py-10 border-t border-slate-800/80 bg-[#07090e]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-lg font-bold text-white mb-4">Related Learning &amp; Analysis Tools</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <Link
+                href="/cyber-safety#phishing"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 text-slate-200 font-semibold transition-colors"
+              >
+                Phishing Attacks Safety Guide &rarr;
+              </Link>
+              <Link
+                href="/tools/url-explainer"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 text-slate-200 font-semibold transition-colors"
+              >
+                URL Structure Explainer Tool &rarr;
+              </Link>
+              <Link
+                href="/learning-paths/phishing-and-scam-awareness/phishing-fundamentals"
+                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/50 text-emerald-200 font-semibold transition-colors"
+              >
+                Phishing Fundamentals Lesson &rarr;
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

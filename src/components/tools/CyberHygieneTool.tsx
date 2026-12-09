@@ -187,9 +187,9 @@ export const CyberHygieneTool: React.FC = () => {
               <span className="text-slate-400 font-mono text-xs">•</span>
               <span className="text-xs text-slate-400 font-mono">Checklist Progress</span>
             </div>
-            <h3 className="text-2xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl font-bold text-white tracking-tight">
               Your Cyber Hygiene Checklist
-            </h3>
+            </h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -274,13 +274,13 @@ export const CyberHygieneTool: React.FC = () => {
                 <div className="space-y-1 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono text-slate-400">#{index + 1}</span>
-                    <h4
+                    <h3
                       className={`text-sm sm:text-base font-bold transition-colors ${
                         isChecked ? 'text-white' : 'text-slate-200'
                       }`}
                     >
                       {item.title}
-                    </h4>
+                    </h3>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     {item.description}

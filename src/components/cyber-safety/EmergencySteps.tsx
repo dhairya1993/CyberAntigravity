@@ -100,12 +100,12 @@ const EMERGENCY_FLOW: EmergencyFlowStep[] = [
   {
     step: 7,
     label: 'REPORT IF NECESSARY',
-    actionTitle: 'Notify relevant consumer protection bodies',
-    summary: 'Submit formal reports to national cybercrime agencies to create an official audit trail.',
+    actionTitle: 'Notify relevant cybercrime & consumer bodies',
+    summary: 'Submit formal reports to official portals to log evidence and request transaction holds.',
     details: [
-      'File a complaint with official registries (e.g. IC3/FTC in the US, Report Cyber in Australia, Action Fraud in the UK).',
-      'Provide logs, phone numbers, and fraudulent web links to assist investigators.',
-      'Keep copies of all filed documentation for your financial records.',
+      'In India, dial 1930 immediately for financial fraud and file online at https://cybercrime.gov.in (or report fraud calls/SMS via https://sancharsaathi.gov.in).',
+      'Preserve UTR/transaction IDs, screenshots, sender handles, and alert your bank or UPI provider right away.',
+      'For international incidents, use designated national channels (IC3/FTC in the US, ReportCyber in Australia, Action Fraud in the UK). Prompt reporting aids investigation without guaranteeing recovery.',
     ],
     icon: FileCheck2,
   },
